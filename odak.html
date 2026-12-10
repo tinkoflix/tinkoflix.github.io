@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odak Kulesi · Pomodoro sayacı · Tinko</title>
+<meta name="description" content="Ücretsiz Pomodoro sayacı: 25/5, 40/10, 50/10. Telefonu bırak, sayacı başlat.">
+<meta name="theme-color" content="#1b1035">
+<link rel="icon" href="/gorsel/avatar.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/gorsel/simge180.png">
+<link rel="canonical" href="https://tinko.com.tr/odak">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tinko">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Odak Kulesi · Pomodoro sayacı · Tinko">
+<meta property="og:description" content="Ücretsiz Pomodoro sayacı: 25/5, 40/10, 50/10. Telefonu bırak, sayacı başlat.">
+<meta property="og:url" content="https://tinko.com.tr/odak">
+<meta property="og:image" content="https://tinko.com.tr/gorsel/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="ayar.js"></script>
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="ic.css">
+</head>
+<body class="ic sayfa-odak" style="--bina:var(--kule);--odak:100% 6%;--olcek:200%">
+
+<div class="serit" aria-hidden="true"><div class="serit-gorsel"></div></div>
+
+<header class="ust">
+  <a class="logo" href="index.html"><img src="gorsel/logo.svg" alt="TİNKO"></a>
+  <nav class="menu" aria-label="Ana menü">
+    <a href="atolye.html">Taktikler</a>
+    <a href="kutuphane.html">Kartlar</a>
+    <a href="odak.html" aria-current="page">Odak</a>
+    <a href="sinema.html">Videolar</a>
+    <a href="arcade.html">Oyunlar</a>
+    <a href="dukkan.html">Mağaza</a>
+    <a href="ofis.html">İş birliği</a>
+  </nav>
+  <div class="sag">
+    <a class="sosyal" href="https://www.youtube.com/@tinkobey" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/></svg></a>
+    <a class="sosyal" href="https://www.instagram.com/tinkoflix/" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zm5.2-9.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></a>
+    <a class="sosyal" href="https://www.tiktok.com/@tinkobey" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.7V9.5a6.3 6.3 0 1 0 5.4 6.2V8.8a8.2 8.2 0 0 0 4.8 1.5V6.9z"/></svg></a>
+    <a class="iletisim" href="ofis.html#iletisim">İletişim</a>
+  </div>
+</header>
+
+<main class="sayfa">
+  <a class="geri" href="index.html">◀ KASABAYA DÖN</a>
+  <section class="baslik">
+    <div>
+      <h1>ODAK KULESİ</h1>
+      <p>Telefonu başka odaya bırak, süreyi seç, başlat. Sayaç bitince kısa bir ses çalar, sonra mola başlar.</p>
+    </div>
+  </section>
+
+  <div class="kule-duzen">
+    <section class="saat" id="pomodoro" aria-label="Pomodoro sayacı">
+      <div class="saat-ust">
+        <div class="mod" role="tablist">
+          <button class="acik" data-calis="25" data-mola="5">25 / 5</button>
+          <button data-calis="40" data-mola="10">40 / 10</button>
+          <button data-calis="50" data-mola="10">50 / 10</button>
+        </div>
+        <span class="evre" id="evre">ÇALIŞMA</span>
+      </div>
+      <div class="rakam" id="rakam" aria-live="off">25:00</div>
+      <div class="cubuk"><i id="dolum"></i></div>
+      <div class="saat-alt">
+        <button class="buyuk" id="basla">▶ BAŞLAT</button>
+        <button class="kucuk" id="sifirla">↺ SIFIRLA</button>
+        <button class="kucuk" id="gec">ATLA ▸</button>
+        <div class="turlar" aria-label="Biten turlar"><span>BUGÜN</span><span id="turlar"></span></div>
+      </div>
+    </section>
+
+    <aside class="kurallar">
+      <h2>3 KURAL</h2>
+      <ol>
+        <li><b>Telefon başka odada.</b> Masada ters duran telefon da dikkatini çeker.</li>
+        <li><b>Tek iş.</b> Başlamadan önce bu turda neyi bitireceğini bir kağıda yaz.</li>
+        <li><b>Mola ekransız.</b> Kalk, su iç, pencereden bak. Molada video açma.</li>
+      </ol>
+      <p class="not">Sayaç bu sekmede çalışır. Sekme kapanırsa durur, hiçbir şey kaydedilmez.</p>
+    </aside>
+  </div>
+
+  <section class="bolum">
+    <h2 class="ara">BENİMLE ÇALIŞ</h2>
+    <div class="raf film">
+      <a class="bilet" href="https://youtu.be/Oc3MqZvAu6U"><img src="https://i.ytimg.com/vi/Oc3MqZvAu6U/mqdefault.jpg" alt="" loading="lazy"><div><small>40 / 10 · 2,5 SAAT</small><h3>Kar yağarken benimle ders çalış</h3><p>Müziksiz, şömine sesi.</p></div></a>
+      <a class="bilet" href="https://youtu.be/NtCbQlHYzVE"><img src="https://i.ytimg.com/vi/NtCbQlHYzVE/mqdefault.jpg" alt="" loading="lazy"><div><small>25 / 5 · 2 SAAT</small><h3>Benimle 2 saat ders çalış</h3><p>Yağmur sesi ve lofi.</p></div></a>
+      <a class="bilet" href="https://youtu.be/GXQM2lCl7tg"><img src="https://i.ytimg.com/vi/GXQM2lCl7tg/mqdefault.jpg" alt="" loading="lazy"><div><small>40 × 2 · 90 DAKİKA</small><h3>Telefonu bırak ve benimle çalış</h3><p>İlk Pomodoro videosu.</p></div></a>
+    </div>
+  </section>
+</main>
+
+<footer class="taban">
+  <div class="taban-ic">
+    <div class="taban-marka">
+      <img src="gorsel/logo.svg" alt="TİNKO">
+      <p>Sınav taktikleri, ücretsiz kartlar ve küçük araçlar.</p>
+    </div>
+    <nav><h4>KASABA</h4><a href="kutuphane.html">Kütüphane</a><a href="atolye.html">Atölye</a><a href="odak.html">Odak Kulesi</a><a href="arcade.html">Arcade</a><a href="sinema.html">Sinema</a><a href="dukkan.html">Dükkan</a></nav>
+    <nav><h4>KANAL</h4><a href="https://www.youtube.com/@tinkobey">YouTube</a><a href="https://www.instagram.com/tinkoflix/">Instagram</a><a href="https://www.tiktok.com/@tinkobey">TikTok</a></nav>
+    <nav><h4>İLETİŞİM</h4><a href="mailto:tinkoflix@gmail.com">tinkoflix@gmail.com</a><a href="ofis.html">Markalar için medya kiti</a></nav>
+  </div>
+  <p class="telif">© 2026 Tinko · Çerez yok, takip yok.</p>
+</footer>
+<script src="ic.js"></script>
+</body>
+</html>
