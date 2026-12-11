@@ -369,3 +369,35 @@ html.inis .yol{transition:opacity .3s}
 .bilet b{font-size:17.5px}
 .biletler{gap:8px}
 @media (max-width:760px){.ekran2 .ust2{align-items:flex-start}}
+
+/* ===== tur 11: balon önde, yoldaki kartlar, yürüyüş, ses düğmesi, performans ===== */
+.selam{z-index:6;outline:3px solid #fff}
+.selam:after{outline:0}
+.pk.yolda strong.soru-i{left:0;right:0;top:96px;bottom:44px;display:flex;align-items:center;justify-content:center;font:400 96px/1 Jersey,monospace;color:var(--kr);opacity:.8}
+.gezgin{width:150px;height:210px;z-index:3;pointer-events:none;display:none;image-rendering:auto}
+html.yuruyor .gezgin{display:block}
+.kapi-ipucu{z-index:5;transform:translate(-50%,-100%);white-space:nowrap;display:flex;align-items:center;gap:calc(7px / var(--z,1));font:400 calc(19px / var(--z,1))/1 Jersey,monospace;letter-spacing:.08em;color:#fff;background:#1b1035;padding:calc(7px / var(--z,1)) calc(10px / var(--z,1)) calc(5px / var(--z,1));outline:calc(3px / var(--z,1)) solid #FBFF0A;animation:asagi 1s steps(3) infinite alternate}
+.kapi-ipucu[hidden]{display:none}
+@keyframes asagi{to{translate:0 calc(-5px / var(--z,1))}}
+.kapi-ipucu kbd,.gez-hud2 kbd{font:inherit;background:#FBFF0A;color:#1b1035;padding:0 .3em}
+.gez-hud2{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:8;display:flex;gap:8px;font:400 18px/1 Jersey,monospace;letter-spacing:.08em;color:#fff;white-space:nowrap}
+.gez-hud2[hidden]{display:none}
+.gez-hud2>*{display:flex;align-items:center;gap:5px;background:rgba(20,12,36,.88);padding:8px 11px 6px;border:0;color:#fff;font:inherit;letter-spacing:inherit}
+.gez-hud2 button:hover{background:#F21817}
+html.yuruyor .sabit .sahne{cursor:var(--anahtar,pointer)}
+#sesDugme{border:0;padding:0}
+#sesDugme.kapali .dalga{display:none}
+#sesDugme:not(.kapali) .carpi{display:none}
+/* performans: karışım kipleri ve cam bulanıklığı her karede bütün sahneyi yeniden boyatıyordu */
+.isik,.isik.neon,.huzme,.sabit .neon{mix-blend-mode:normal}
+.isik{background:radial-gradient(circle,rgba(255,206,130,.34) 0,rgba(255,180,90,.14) 38%,rgba(255,170,80,0) 68%)}
+.isik.neon{background:radial-gradient(circle,rgba(255,110,225,.32) 0,rgba(190,70,255,.12) 40%,rgba(190,70,255,0) 70%)}
+.huzme{background:linear-gradient(90deg,rgba(255,236,170,.36),rgba(255,236,170,.05))}
+html.inis .ust .sag{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(14,10,30,.82)}
+.kat{contain:strict}
+.kat .mk-ic{will-change:transform}
+.ekran2:before{inset:-6px 0 0 0;animation:tarama2 1.2s steps(6) infinite;will-change:transform}
+@keyframes tarama2{to{transform:translateY(6px)}}
+html.icerde .sabit .sahne *{animation-play-state:paused}
+#sesDugme{background:transparent}#sesDugme:hover{background:rgba(255,255,255,.12)}
+html.icerde .gez-hud2{display:none}
