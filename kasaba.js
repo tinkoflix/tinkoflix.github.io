@@ -41,7 +41,7 @@
   const kafa = Canli.kafa();
   document.querySelectorAll(".tabela").forEach((t) => {
     const bx = parseFloat(t.style.getPropertyValue("--x"));
-    t.addEventListener("pointerenter", () => { if (!telefon) Canli.bak(bx < kafa.x * 100 ? -1 : 1); });
+    t.addEventListener("pointerenter", () => { if (!telefon && !document.body.classList.contains("gezi")) Canli.bak(bx < kafa.x * 100 ? -1 : 1); });
     t.addEventListener("pointerleave", () => Canli.bak(0));
   });
 
@@ -62,7 +62,7 @@
 
   // ---------- masaüstü: fareyle hafif kayma ----------
   if (!azHareket) addEventListener("pointermove", (e) => {
-    if (telefon || document.body.classList.contains("giriyor")) return;
+    if (telefon || document.body.classList.contains("giriyor") || document.body.classList.contains("gezi") || sahne.dataset.kamera) return;
     sahne.style.transform = `translate(${(e.clientX / innerWidth - 0.5) * -14}px, ${(e.clientY / innerHeight - 0.5) * -8}px)`;
   });
 

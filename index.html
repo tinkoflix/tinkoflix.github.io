@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" class="inis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tinko Kasabası</title>
 <meta name="description" content="Sınav taktikleri, ücretsiz kartlar ve küçük araçlar. Tinko'nun kasabası.">
 <meta name="theme-color" content="#2a1640">
-<link rel="icon" href="/gorsel/avatar.svg" type="image/svg+xml">
+<link rel="icon" href="/gorsel/simge.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/gorsel/simge180.png">
 <link rel="canonical" href="https://tinko.com.tr/">
 <meta property="og:type" content="website">
@@ -20,16 +20,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <script src="ayar.js"></script>
 <link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="inis.css">
 </head>
 <body>
-<div class="kaydirici" id="kaydirici">
+<!-- kaydırma izi: yüksekliğini inis.js verir -->
+<div class="iz" id="iz"></div>
+
+<!-- sabit sahne: kasaba, renk perdesi, bina içleri (inis.js kurar) -->
+<div class="sabit" id="sabit">
   <div class="sahne" id="sahne">
     <div class="bulut b1"></div><div class="bulut b2"></div><div class="bulut b3"></div>
     <div class="klon vapur"></div>
-    <canvas class="canli" id="canli"></canvas>
     <div class="neon"></div>
     <div class="ampuller"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-
     <a class="tabela" data-b="kutuphane" href="kutuphane.html" style="--x:57;--y:22;--g:0s">Kütüphane</a>
     <a class="tabela" data-b="atolye" href="atolye.html" style="--x:74;--y:28;--g:.4s">Atölye</a>
     <a class="tabela" data-b="kule" href="odak.html" style="--x:86;--y:19;--g:.8s">Odak Kulesi</a>
@@ -38,6 +41,8 @@
     <a class="tabela" data-b="sinema" href="sinema.html" style="--x:86;--y:55;--g:2s">Sinema</a>
     <a class="tabela" data-b="ofis" href="ofis.html" style="--x:41;--y:41;--g:2.4s">Ofis</a>
   </div>
+  <div class="karart" id="karart"></div>
+  <div class="renk" id="renk"></div>
 </div>
 
 <header class="ust">
@@ -60,44 +65,20 @@
   <button class="menu-dugme" aria-label="Menüyü aç"><i></i><i></i><i></i></button>
 </header>
 
-<!-- masaüstü -->
-<section class="giris">
+<section class="giris" id="giris">
   <p class="ust-baslik">Sınav taktikleri · ücretsiz kartlar · küçük araçlar</p>
   <h1>Tinko Kasabası</h1>
-  <p>Videolarda anlattıklarım burada, tek yerde. Bir binaya tıkla, içeri gir.</p>
+  <p>Videolarda anlattıklarım burada, tek yerde. Aşağı kaydır, binaların içine gir.</p>
   <div class="dugmeler">
-    <a class="dugme" href="atolye.html">Kasabayı gez</a>
+    <a class="dugme" href="#kutuphane" data-in>Kasabaya in ↓</a>
     <a class="ikincil" href="https://www.youtube.com/@tinkobey"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Son video</a>
   </div>
 </section>
 
-<footer class="alt" id="iletisim">
-  <span>© 2026 Tinko</span>
-  <a href="mailto:tinkoflix@gmail.com">tinkoflix@gmail.com</a>
-  <a href="ofis.html">Markalar için medya kiti</a>
-</footer>
+<span class="sirada2" id="sirada"><i></i><b style="font-weight:400"></b></span>
 
-<!-- telefon: kamera binadan binaya gezer -->
-<section class="tur" id="tur" aria-live="polite">
-  <div class="tur-ust">
-    <span class="tur-sira" id="turSira">1 / 8</span>
-    <div class="noktalar" id="noktalar"></div>
-  </div>
-  <h2 id="turBaslik">Tinko Kasabası</h2>
-  <p class="tur-alt" id="turAlt">Sınav taktikleri, ücretsiz kartlar, küçük oyunlar</p>
-  <div class="tur-tinko"><img src="gorsel/avatar.svg" alt=""><p id="turSoz">Selam, ben Tinko. Kaydır, kasabayı beraber gezelim.</p></div>
-  <div class="tur-alt-satir">
-    <button class="tur-ok" id="geri" aria-label="Önceki">
-      <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M5 1h1v6h-1v-1h-1v-1h-1v-2h1v-1h1z"/></svg>
-    </button>
-    <a class="dugme tur-dugme" id="turDugme" href="#">Gezmeye başla</a>
-    <button class="tur-ok" id="ileri" aria-label="Sonraki">
-      <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 1h1v1h1v1h1v2h-1v1h-1v1h-1z"/></svg>
-    </button>
-  </div>
-</section>
+<noscript><p style="position:fixed;left:20px;bottom:20px;z-index:20"><a href="kutuphane.html">Kütüphane</a> · <a href="atolye.html">Atölye</a> · <a href="odak.html">Odak Kulesi</a> · <a href="arcade.html">Arcade</a> · <a href="sinema.html">Sinema</a> · <a href="dukkan.html">Dükkan</a> · <a href="ofis.html">Ofis</a></p></noscript>
 
-<script src="canli.js"></script>
-<script src="kasaba.js"></script>
+<script src="inis.js"></script>
 </body>
 </html>

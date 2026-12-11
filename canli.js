@@ -1,12 +1,12 @@
 // Kasabanın canlı katmanı: tek canvas, görselin piksel koordinatlarında çizer.
-// Martılar, baca dumanı, denizde ışıltı, lamba ışıkları, savrulan çiçekler, Tinko'nun nefesi / bakışı / göz kırpması.
+// Martılar, baca dumanı, denizde ışıltı, lamba ışıkları, savrulan çiçekler, Tinko (nefes, bakış, yürüyüş), harita panosu, Gece.
 window.Canli = (function () {
   const IW = 1671, IH = 941;
   const cv = document.getElementById("canli");
   const ctx = cv.getContext("2d");
   const az = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const img = new Image();
-  img.src = window.KASABA || "gorsel/kasaba_temiz.webp";
+  img.src = "gorsel/tinko_" + (window.SABAH ? "sabah" : "aksam") + ".png"; // Tinko ayrı karakter (tinko_ayir.cjs)
 
   const r = (a, b) => a + Math.random() * (b - a);
   let olcek = 1, cozunurluk = 1;
@@ -131,41 +131,135 @@ window.Canli = (function () {
   }
 
   // ---------- Tinko ----------
-  // gövde nefesle hafifçe uzar (hep >= 1, altındaki orijinali örter); kafa bakış yönüne eğilir; ara sıra göz kırpar
-  const GOVDE = { x: 1084, y: 576, w: 72, h: 90, taban: 666 };
-  const KAFA = { x: 1120, y: 558, rx: 26.5, ry: 24.5 };
-  let bakis = 0, hedefBakis = 0, kirp = 0, sonrakiKirp = 2;
+  // Zemin görselinde Tinko yok (tinko_ayir.cjs); burada ayrı bir karakter olarak çizilir.
+  // Dururken nefes alır, bakar, göz kırpar. Yürürken bacakları sırayla kalkar, gövdesi hafifçe sekip yürüdüğü yöne eğilir.
+  const EV = { x: 1118, y: 670 };                       // görseldeki yeri (ayak)
+  const AYAK = { x: 32, y: 146 }, KAFA = { x: 34, y: 34, rx: 26.5, ry: 24.5 }, BACAK = 108;
+  const oyuncu = { x: EV.x, y: EV.y, yuru: false, faz: 0, yon: 0, zipla: 0, gorunur: true };
+  let bakis = 0, hedefBakis = 0, kirp = 0, sonrakiKirp = 2, ten = "#f8e7cb";
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 4; c.height = 4;
+    const k = c.getContext("2d"); k.drawImage(img, -34, -22);
+    const d = k.getImageData(0, 0, 1, 1).data; ten = `rgb(${d[0]},${d[1]},${d[2]})`;
+  };
+  const derinlik = (y) => 1 + (y - EV.y) * 0.0011;      // uzaktaki küçük, yakındaki büyük
+
   function tinkoCiz(t, dt) {
-    const sy = 1 + 0.014 * (0.5 + 0.5 * Math.sin(t * 2));
-    const dh = GOVDE.h * (sy - 1);
-    ctx.drawImage(img, GOVDE.x, GOVDE.y, GOVDE.w, GOVDE.h, GOVDE.x, GOVDE.taban - GOVDE.h * sy, GOVDE.w, GOVDE.h * sy);
-    // bakış: hedefe yumuşak yaklaş, boşta kendi kendine etrafa bakar
+    const P = oyuncu, s = derinlik(P.y);
+    if (P.yuru) P.faz += dt * 11;
+    if (P.zipla > 0) P.zipla = Math.max(0, P.zipla - dt);
+    const adim = P.yuru ? Math.sin(P.faz) : 0;
+    const sek = P.yuru ? -Math.abs(adim) * 3.5 : 0;
+    const hop = P.zipla > 0 ? -Math.sin((1 - P.zipla / 0.6) * Math.PI) * 34 : 0;
+    const nefes = P.yuru ? 1 : 1 + 0.014 * (0.5 + 0.5 * Math.sin(t * 2));
     const bos = Math.sin(t * 0.37) * 0.6 + Math.sin(t * 0.9) * 0.25;
-    bakis += ((hedefBakis !== 0 ? hedefBakis : bos * 0.06) - bakis) * Math.min(1, dt * 5);
+    const hedef = hedefBakis !== 0 ? hedefBakis : P.yuru ? P.yon * 0.12 : bos * 0.06;
+    bakis += (hedef - bakis) * Math.min(1, dt * 5);
     sonrakiKirp -= dt;
     if (sonrakiKirp < 0) { kirp = 0.14; sonrakiKirp = r(2.5, 5); if (Math.random() < 0.2) sonrakiKirp = 0.25; }
     kirp -= dt;
+
     ctx.save();
-    ctx.translate(KAFA.x, KAFA.y - dh);
+    ctx.translate(P.x, P.y);
+    ctx.scale(s, s);
+    // gölge (zıplarken küçülür)
+    const g = 1 - Math.min(0.5, -hop / 60);
+    ctx.fillStyle = "rgba(48,20,34,.32)";
+    ctx.beginPath(); ctx.ellipse(0, -1, 25 * g, 6 * g, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(0, hop);
+    ctx.rotate(P.yuru ? P.yon * 0.05 : 0);
+    const X = -AYAK.x, Y = -AYAK.y;
+    // bacaklar: sırayla kalkar
+    const sol = Math.max(0, adim) * 5, sag = Math.max(0, -adim) * 5;
+    ctx.drawImage(img, 0, BACAK, 34, 147 - BACAK, X, Y + BACAK - sol, 34, 147 - BACAK);
+    ctx.drawImage(img, 34, BACAK, 37, 147 - BACAK, X + 34, Y + BACAK - sag, 37, 147 - BACAK);
+    // gövde (nefeste yukarı doğru uzar)
+    const gH = BACAK - 56;
+    ctx.drawImage(img, 0, 56, 71, gH, X, Y + BACAK - gH * nefes + sek, 71, gH * nefes);
+    // kafa: bakış yönüne eğilir, göz kırpar
+    const kY = Y + KAFA.y - (56 * (nefes - 1)) * 1.6 + sek;
+    ctx.save();
+    ctx.translate(X + KAFA.x, kY);
     ctx.rotate(bakis);
     ctx.beginPath(); ctx.ellipse(0, 0, KAFA.rx, KAFA.ry, 0, 0, Math.PI * 2); ctx.clip();
-    ctx.drawImage(img, KAFA.x - 30, KAFA.y - 28, 60, 56, -30, -28, 60, 56);
+    ctx.drawImage(img, 0, 0, 71, 60, -KAFA.x, -KAFA.y, 71, 60);
     if (kirp > 0) {
-      ctx.fillStyle = "#f8e7cb";
-      ctx.fillRect(1105 - KAFA.x, 555 - KAFA.y, 9, 8); ctx.fillRect(1125 - KAFA.x, 555 - KAFA.y, 9, 8);
-      ctx.fillStyle = "#1d1416";
-      ctx.fillRect(1105 - KAFA.x, 559 - KAFA.y, 9, 2); ctx.fillRect(1125 - KAFA.x, 559 - KAFA.y, 9, 2);
+      ctx.fillStyle = ten; ctx.fillRect(-15, -3, 9, 8); ctx.fillRect(5, -3, 9, 8);
+      ctx.fillStyle = "#1d1416"; ctx.fillRect(-15, 1, 9, 2); ctx.fillRect(5, 1, 9, 2);
     }
+    ctx.restore();
     ctx.restore();
   }
 
-  let onceki = 0, birikim = 0;
+  // ---------- harita tabelası ----------
+  // Tinko yerinden ayrılınca boş kalan yerde "Buradasın" panosu belirir (kasabanın hızlı görünümü).
+  const PANO = { x: 1118, y: 672 };
+  let panoAcik = 0, panoHedef = 0;
+  function panoCiz(t, dt) {
+    panoAcik += (panoHedef - panoAcik) * Math.min(1, dt * 9);
+    if (panoAcik < 0.02) return;
+    const u = panoAcik, x = PANO.x, y = PANO.y, R = (a, b, c, d, renk) => { ctx.fillStyle = renk; ctx.fillRect(a, b, c, d); };
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(1, u); ctx.translate(-x, -y);
+    R(x - 32, y - 14, 64, 14, "#7d6a5a"); R(x - 32, y - 14, 64, 3, "#a89280"); R(x - 28, y - 18, 56, 5, "#3f8f4a"); // taş saksı + çimen
+    R(x - 22, y - 92, 7, 80, "#5b3a24"); R(x + 15, y - 92, 7, 80, "#5b3a24");                                     // direkler
+    R(x - 38, y - 150, 76, 62, "#2a1a14"); R(x - 35, y - 147, 70, 56, "#f3e2bf");                                // çerçeve + kâğıt
+    R(x - 35, y - 147, 22, 56, "#4d8fc0"); R(x - 13, y - 147, 4, 56, "#e8d29f");                                 // deniz + kıyı
+    R(x - 4, y - 140, 10, 8, "#2f9e8f"); R(x + 12, y - 136, 9, 8, "#5d7896"); R(x + 24, y - 144, 6, 12, "#2b4f9c"); // binalar
+    R(x - 6, y - 112, 12, 9, "#F21817"); R(x + 18, y - 112, 12, 10, "#d9241f"); R(x - 24, y - 124, 9, 8, "#8a8170");
+    R(x - 42, y - 158, 84, 9, "#5b3a24"); R(x - 42, y - 158, 84, 3, "#8a5a3a");                                  // çatı
+    if (Math.sin(t * 6) > -0.3) { R(x + 2, y - 124, 6, 6, "#F21817"); R(x + 3, y - 123, 4, 4, "#fff"); R(x + 4, y - 122, 2, 2, "#F21817"); } // buradasın
+    ctx.restore();
+  }
+
+  // ---------- Gece ----------
+  // Kanalın kedisi: düz siyah, sarı gözlü, aksesuarsız. Bankta uyuklar; sevilince Tinko'nun peşine takılır.
+  const KEDI = [
+    "..1.....1..", "..11...11..", "..1111111..", ".111111111.", ".1YY111YY1.", ".111111111.",
+    "..1111111..", "...11111...", "..1111111..", ".111111111.", ".111111111.", ".111111111.", "..11.1.11.."];
+  const gece = { x: 826, y: 806, mod: "otur", yon: 1, kirp: 0, sk: 3, kalp: [], hop: 0 };
+  function geceCiz(t, dt) {
+    const k = gece, p = 2.6, s = derinlik(k.y);
+    if (k.mod === "takip") {
+      const hx = oyuncu.x - (oyuncu.yon || 1) * 46, hy = oyuncu.y + 6;
+      const dx = hx - k.x, dy = hy - k.y, d = Math.hypot(dx, dy);
+      if (d > 6) { const v = Math.min(d, 150 * dt * (d > 120 ? 2 : 1)); k.x += dx / d * v; k.y += dy / d * v; k.hop += dt * 14; if (Math.abs(dx) > 2) k.yon = Math.sign(dx); }
+      else k.hop = 0;
+    }
+    k.sk -= dt; if (k.sk < 0) { k.kirp = 0.16; k.sk = r(2, 6); } k.kirp -= dt;
+    const uyku = k.mod === "otur" && Math.sin(t * 0.25) > 0.2;              // arada gözlerini kapatır
+    const zip = k.mod === "takip" ? -Math.abs(Math.sin(k.hop)) * 5 : 0;
+    ctx.save(); ctx.translate(k.x, k.y); ctx.scale(s * k.yon, s);
+    ctx.fillStyle = "rgba(20,10,20,.28)"; ctx.fillRect(-12, -2, 24, 3);
+    const x0 = -5.5 * p, y0 = -13 * p + zip;
+    for (let j = 0; j < KEDI.length; j++) for (let i = 0; i < 11; i++) {
+      let c = KEDI[j][i]; if (c === ".") continue;
+      if (c === "Y" && (k.kirp > 0 || uyku)) c = "1";
+      ctx.fillStyle = c === "Y" ? "#ffd23a" : (j < 3 && (i === 2 || i === 8) ? "#2a2232" : "#141018");
+      ctx.fillRect(x0 + i * p, y0 + j * p, p + 0.2, p + 0.2);
+    }
+    // kuyruk: sallanır
+    const kq = Math.sin(t * (k.mod === "takip" ? 6 : 1.6)) * 2.2;
+    ctx.fillStyle = "#141018";
+    for (let i = 0; i < 5; i++) ctx.fillRect(x0 + (10 + i * 0.7) * p, y0 + (12 - i) * p + (i > 2 ? kq * (i - 2) * 0.5 : 0), p + 0.2, p + 0.2);
+    ctx.restore();
+    if (uyku && k.mod === "otur") { ctx.font = "bold 12px monospace"; ctx.fillStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(t * 2)})`; ctx.fillText("z", k.x + 16, k.y - 40 - (t * 6) % 10); }
+    for (let i = k.kalp.length - 1; i >= 0; i--) {
+      const h = k.kalp[i]; h.y -= dt * 28; h.a -= dt * 0.8;
+      if (h.a <= 0) { k.kalp.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(242,24,23,${h.a})`;
+      [[1, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [2, 3]].forEach(([a, b]) => ctx.fillRect(h.x + a * 2.5, h.y + b * 2.5, 2.6, 2.6));
+    }
+  }
+
+  let onceki = 0, birikim = 0, kareSonrasi = null;
   function kare(ms) {
     const t = ms / 1000, dt = Math.min(0.05, onceki ? t - onceki : 0.033);
     onceki = t; birikim += dt;
     if (!az) requestAnimationFrame(kare);
     if (birikim < 1 / 31 && !az) return; // ~30 fps yeter
     const adim = birikim; birikim = 0;
+    if (kareSonrasi) kareSonrasi(adim);
     ctx.setTransform(olcek, 0, 0, olcek, 0, 0);
     ctx.clearRect(0, 0, IW, IH);
     ctx.imageSmoothingEnabled = false;
@@ -173,16 +267,22 @@ window.Canli = (function () {
     lambaCiz(t);
     dumanGuncelle(t, adim);
     yaprakGuncelle(t, adim);
-    ctx.imageSmoothingEnabled = true;
-    tinkoCiz(t, adim);
-    ctx.imageSmoothingEnabled = false;
+    // derinlik sırası: yukarıdaki önce
+    const sira = [[PANO.y, () => panoCiz(t, adim)], [gece.y, () => geceCiz(t, adim)]];
+    if (oyuncu.gorunur) sira.push([oyuncu.y, () => { ctx.imageSmoothingEnabled = true; tinkoCiz(t, adim); ctx.imageSmoothingEnabled = false; }]);
+    sira.sort((a, b) => a[0] - b[0]).forEach((s) => s[1]());
     for (const k of kuslar) kusCiz(k, t, adim);
   }
-  img.decode().then(() => requestAnimationFrame(kare));
+  img.decode().then(() => requestAnimationFrame(kare)).catch(() => requestAnimationFrame(kare));
 
   return {
     boyut,
     bak(yon) { hedefBakis = yon * 0.11; },        // -1 sola, 1 sağa, 0 serbest
-    kafa: () => ({ x: KAFA.x / IW, y: (KAFA.y - 30) / IH }),
+    kafa: () => ({ x: EV.x / IW, y: (EV.y - 140) / IH }),
+    oyuncu, gece, EV, derinlik,
+    pano(acik) { panoHedef = acik ? 1 : 0; },
+    sev() { gece.mod = "takip"; for (let i = 0; i < 4; i++) gece.kalp.push({ x: gece.x - 8 + i * 5, y: gece.y - 44 - i * 9, a: 1 + i * 0.25 }); },
+    her(f) { kareSonrasi = f; },
+    IW, IH,
   };
 })();
