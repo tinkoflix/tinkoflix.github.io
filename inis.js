@@ -77,8 +77,8 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     kutuphane: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(1)}<h2>Kütüphane</h2><p class="tanim">Videolarda anlattıklarımın tek sayfalık hali. İndir, yazdır, arkadaşına at.</p></div><div class="notk">Hepsi ücretsiz.<br>Üye olmak yok.</div></div>
       <div class="kartlar"><div class="pk ana" style="--n:2;--kr:#2f9e8f;--s:5s;--a:-1.2deg;--b:.9deg"><img class="kapak" alt="" draggable="false" data-src="gorsel/kontrol_listesi.jpg"><b>#001</b><strong>Sınav Haftası Kontrol Listesi</strong><div class="dugmeler2"><a href="kartlar/sinav_haftasi_kontrol_listesi.pdf" download>↓ İNDİR</a><a class="ikinci" ${yt("0Is7sng9Lhw")}>▶ VİDEOSU</a></div></div>
       ${[["#002", "Cornell not sayfası", "#5d7896"], ["#003", "Enzim istifa etseydi", "#d9241f"], ["#004", "Buz suya batsaydı", "#2b4f9c"]].map((k, i) => `<div class="pk yolda" style="--n:${i + 3};--kr:${k[2]};--s:${6.3 + i * 1.3}s;--g:-${i * 1.1 + 1}s;--a:${-1.2 + i * .3}deg;--b:${1.25 + i * .25}deg"><i></i><b>${k[0]}</b><strong class="soru-i">?</strong><span>YAKINDA</span></div>`).join("")}</div></div>`,
-    atolye: () => `<div class="ic gir"><div class="sol" style="--n:0">${sira(2)}<h2>Atölye</h2><div class="cizgi"></div><small class="sari">derdin hangisi?</small><div class="durumlar">${DURUM.map((d, i) => `<a data-d="${d[0]}"${i ? "" : ' class="acik"'}>${d[1]}</a>`).join("")}</div></div>
-      <div class="sag2" style="--n:2"><small class="sari">bugün şunu dene:</small><p class="dene"></p><small class="sari ikinci-b">videoda anlattım:</small><div class="tliste kaydir"></div></div></div>`,
+    atolye: () => `<div class="ic gir"><div class="sol" style="--n:0">${sira(2)}<h2>Atölye</h2><div class="cizgi"></div><h3 class="soru">Bugün derdin ne?</h3><p class="soru-alt">Birini seç, taktiği ve videosu gelsin.</p><div class="durumlar">${DURUM.map((d, i) => `<a data-d="${d[0]}"${i ? "" : ' class="acik"'}>${d[1]}</a>`).join("")}</div></div>
+      <div class="sag2" style="--n:2"><small class="etiket">BUGÜN ŞUNU DENE</small><p class="dene"></p><small class="etiket ikinci-b">VİDEOSU</small><div class="tliste vizgara kaydir"></div></div></div>`,
     kule: () => { let t = ""; for (let i = 0; i < 60; i++) t += `<span class="tik${i % 5 === 0 ? " b" : ""}" style="transform:rotate(${i * 6}deg) translateY(calc(var(--rr) * -1))"></span>`;
       return `${t}<div class="ibre"></div><div class="ic gir"><h2 style="--n:0">Odak Kulesi</h2><span class="evre" style="--n:1">ÇALIŞMA</span><div class="sayi" style="--n:1"><span>25</span><u>:</u><span>00</span></div>
       <div class="secim" style="--n:2"><a class="acik" data-c="25" data-m="5">25 / 5</a><a data-c="40" data-m="10">40 / 10</a><a data-c="50" data-m="10">50 / 10</a></div>
@@ -122,9 +122,9 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
 
   // ---------- Atölye: derdini seç, o derde göre ilk adım ve videolar ----------
   (function () {
-    const yz = kat("atolye").yz, liste = yz.querySelector(".tliste"), dene = yz.querySelector(".dene");
+    const AK = kat("atolye"), yz = AK.yz, liste = yz.querySelector(".tliste"), dene = yz.querySelector(".dene");
     const DENE = { sinav: "Konuları üçe ayır: biliyorum, yarım, hiç. Yarım olanlardan başla.", unutma: "Kitabı kapat, aklında kalanı boş kâğıda yaz. Yazamadığın yer, çalışacağın yer.", ders: "Güne en fazla üç ders koy. En zorunu kafanın en dinç olduğu saate yaz.", hiz: "Sayıyı parçala: 25 × 48 = 25 × 4 × 12 = 1.200", erteleme: "Telefonu başka odaya bırak, sadece beş dakika diye otur." };
-    const doldur = (d) => { dene.textContent = DENE[d]; dene.style.animation = "none"; void dene.offsetWidth; dene.style.animation = ""; liste.innerHTML = TAKTIK.filter((t) => t[0].split(" ").includes(d)).map((t, i) => `<a ${yt(t[2])} style="--n:${i}"><i>▶</i>${t[1]}</a>`).join(""); liste.scrollTop = 0; };
+    const doldur = (d) => { dene.textContent = DENE[d]; dene.style.animation = "none"; void dene.offsetWidth; dene.style.animation = ""; liste.innerHTML = TAKTIK.filter((t) => t[0].split(" ").includes(d)).map((t, i) => `<a ${yt(t[2])} style="--n:${i}"><span class="kp"><img alt="" draggable="false" ${AK.yuklu ? "src" : "data-src"}="https://i.ytimg.com/vi/${t[2]}/mqdefault.jpg"><i>▶</i></span><b>${t[1]}</b></a>`).join(""); liste.scrollTop = 0; };
     yz.querySelectorAll("[data-d]").forEach((a) => a.onclick = () => { yz.querySelectorAll("[data-d]").forEach((x) => x.classList.toggle("acik", x === a)); doldur(a.dataset.d); });
     doldur("sinav");
   })();
@@ -285,7 +285,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const KAYAR = ".kaydir,.kat>.yuzey,.ofis-kutu";
   const kayar = (el, dy) => { for (let k = el && el.closest && el.closest(KAYAR); k; k = k.parentElement && k.parentElement.closest(KAYAR)) { if (k.scrollHeight > k.clientHeight + 2 && (dy > 0 ? k.scrollTop + k.clientHeight < k.scrollHeight - 1 : k.scrollTop > 0)) return true; } return false; };
   addEventListener("wheel", (e) => {
-    if (!ofis.hidden || e.ctrlKey || kayar(e.target, e.deltaY)) return;
+    if (konum >= 0 || !ofis.hidden || e.ctrlKey || kayar(e.target, e.deltaY)) return;
     const t = performance.now(), ara = t - sonTeker; sonTeker = t;
     if (mesgul || t - sonGecis < 350 || (t - sonGecis < 1400 && ara < 90)) { birikim = 0; return; }   // dokunmatik yüzey ataleti yeni geçiş başlatmasın
     if (ara > 250) birikim = 0; birikim += e.deltaY;
@@ -301,9 +301,10 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   });
   let dok = null;
   addEventListener("touchstart", (e) => { const t = e.touches[0]; dok = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, el: e.target } : null; }, { passive: true });
-  addEventListener("touchend", (e) => { if (!dok || !ofis.hidden) return; const t = e.changedTouches[0], dx = t.clientX - dok.x, dy = t.clientY - dok.y, el = dok.el; dok = null;
+  addEventListener("touchend", (e) => { if (!dok || !ofis.hidden || konum >= 0) return; const t = e.changedTouches[0], dx = t.clientX - dok.x, dy = t.clientY - dok.y, el = dok.el; dok = null;
     if (Math.abs(dy) < 56 || Math.abs(dy) < Math.abs(dx) * 1.4 || kayar(el, -dy) || (el.closest && el.closest(".kartlar,.urunler,.durumlar,.salonlar,input"))) return; git(konum + (dy < 0 ? 1 : -1)); }, { passive: true });
   addEventListener("resize", olc);
+  $("onceki").onclick = () => git(konum - 1);
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("a,button,[data-s],[data-d],[data-sl],[data-c],.dg") && !e.target.closest(".tik-alan")) ses(e.target.closest("[data-d],[data-sl],[data-c]") ? "sec" : "tik");
@@ -326,10 +327,12 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const AD2 = { ofis: "OFİS", kutuphane: "KÜTÜPHANE", atolye: "ATÖLYE", kule: "KULE", arcade: "ARCADE", dukkan: "DÜKKAN" };
   const BINA2 = { ofis: [44, 80, 172, 192], kutuphane: [196, 44, 386, 192], atolye: [393, 69, 520, 192], kule: [524, 22, 593, 192], arcade: [605, 80, 742, 192], dukkan: [158, 262, 278, 352], sinema: [562, 236, 730, 352] };   // tıklanınca kapısına yürünen alan
   const YUR = [[124, 197, 764, 414], [4, 197, 124, 211], [34, 294, 126, 321]];   // yürünen alanlar: meydan, sol üst rıhtım, iskele
-  const LAMBA = [[180, 222], [356, 222], [500, 222], [601, 222], [744, 222], [164, 416], [337, 416], [512, 416], [719, 416]], BANK = [[696, 231], [260, 391], [449, 391]], SAKSI = [[146, 231], [316, 247], [470, 247], [544, 356], [146, 372], [743, 393]];
-  const ENG = [[158, 296, 286, 352], [562, 280, 730, 352], [374, 298, 422, 322]].concat(LAMBA.map(([x, y]) => [x - 5, y - 6, x + 5, y + 2]), BANK.map(([x, y]) => [x - 20, y - 8, x + 20, y + 4]), SAKSI.map(([x, y]) => [x - 12, y - 9, x + 12, y + 4]));
+  const LAMBA = [[180, 222], [356, 222], [500, 222], [601, 222], [744, 222], [164, 416], [337, 416], [512, 416], [719, 416]], BANK = [[696, 239], [260, 399], [449, 399]], SAKSI = [[146, 244], [316, 260], [470, 260], [544, 369], [146, 385], [743, 406]];
+  const ENG = [[158, 296, 282, 352], [562, 280, 730, 352], [376, 300, 418, 322]].concat(LAMBA.map(([x, y]) => [x - 5, y - 6, x + 5, y + 2]), BANK.map(([x, y]) => [x - 20, y - 8, x + 20, y + 4]), SAKSI.map(([x, y]) => [x - 15, y - 10, x + 15, y + 4]));
   // arkasından geçilenler: [x, y, w, h, taban y]. Tinko tabandan yukarıdaysa bu parça onun üstüne yeniden çizilir
-  const ORT = [[158, 252, 122, 100, 352], [562, 262, 170, 90, 352], [596, 234, 100, 28, 352], [374, 272, 48, 50, 322]].concat(LAMBA.map(([x, y]) => [x - 9, y - 50, 18, 52, y + 2]), BANK.map(([x, y]) => [x - 20, y - 18, 40, 22, y + 4]), SAKSI.map(([x, y]) => [x - 13, y - 24, 26, 28, y + 4]));
+  // Tinko arkasından geçince üstüne yeniden çizilen parçalar [x, y, en, boy, taban]: nesnenin gerçek biçimine sıkı oturur, yanındaki zemini örtmez
+  const ORT = [[163, 268, 104, 84, 352], [236, 258, 22, 12, 352], [153, 286, 12, 68, 352], [252, 328, 27, 26, 352], [568, 262, 158, 90, 352], [586, 252, 118, 12, 352], [612, 244, 66, 10, 352], [622, 239, 46, 6, 352], [562, 327, 8, 27, 352], [724, 327, 6, 27, 352], [377, 293, 40, 28, 322], [392, 279, 12, 14, 322]]
+    .concat(...LAMBA.map(([x, y]) => [[x - 7, y - 50, 14, 21, y + 2], [x - 3, y - 29, 6, 22, y + 2], [x - 5, y - 8, 10, 10, y + 2]]), BANK.map(([x, y]) => [x - 21, y - 17, 42, 22, y + 4]), ...SAKSI.map(([x, y]) => [[x - 11, y - 10, 23, 14, y + 4], [x - 12, y - 22, 25, 13, y + 4]]));
   const icinde = (x, y, r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
   const nokta = (x, y) => YUR.some((r) => icinde(x, y, r)) && !ENG.some((r) => icinde(x, y, r));
   const yurunur = (x, y) => nokta(x - 5, y - 2) && nokta(x + 5, y - 2) && nokta(x - 5, y + 2) && nokta(x + 5, y + 2);
