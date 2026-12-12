@@ -327,7 +327,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const BINA2 = { ofis: [44, 80, 172, 192], kutuphane: [196, 44, 386, 192], atolye: [393, 69, 520, 192], kule: [524, 22, 593, 192], arcade: [605, 80, 742, 192], dukkan: [158, 262, 278, 352], sinema: [562, 236, 730, 352] };   // tıklanınca kapısına yürünen alan
   const YUR = [[124, 197, 764, 414], [4, 197, 124, 211], [34, 294, 126, 321]];   // yürünen alanlar: meydan, sol üst rıhtım, iskele
   const LAMBA = [[180, 222], [356, 222], [500, 222], [601, 222], [744, 222], [164, 416], [337, 416], [512, 416], [719, 416]], BANK = [[696, 231], [260, 391], [449, 391]], SAKSI = [[146, 231], [316, 247], [470, 247], [544, 356], [146, 372], [743, 393]];
-  const ENG = [[158, 296, 278, 352], [562, 280, 730, 352], [374, 298, 422, 322]].concat(LAMBA.map(([x, y]) => [x - 5, y - 6, x + 5, y + 2]), BANK.map(([x, y]) => [x - 20, y - 8, x + 20, y + 4]), SAKSI.map(([x, y]) => [x - 12, y - 9, x + 12, y + 4]));
+  const ENG = [[158, 296, 286, 352], [562, 280, 730, 352], [374, 298, 422, 322]].concat(LAMBA.map(([x, y]) => [x - 5, y - 6, x + 5, y + 2]), BANK.map(([x, y]) => [x - 20, y - 8, x + 20, y + 4]), SAKSI.map(([x, y]) => [x - 12, y - 9, x + 12, y + 4]));
   // arkasından geçilenler: [x, y, w, h, taban y]. Tinko tabandan yukarıdaysa bu parça onun üstüne yeniden çizilir
   const ORT = [[158, 252, 122, 100, 352], [562, 262, 170, 90, 352], [596, 234, 100, 28, 352], [374, 272, 48, 50, 322]].concat(LAMBA.map(([x, y]) => [x - 9, y - 50, 18, 52, y + 2]), BANK.map(([x, y]) => [x - 20, y - 18, 40, 22, y + 4]), SAKSI.map(([x, y]) => [x - 13, y - 24, 26, 28, y + 4]));
   const icinde = (x, y, r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
@@ -407,7 +407,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (!gezi) return; const dt = Math.min(.05, (t - geziZ) / 1000); geziZ = t; requestAnimationFrame(geziKare); if (konum >= 0) return;
     if (!mesgul && ofis.hidden) {
       let vx = (tus.arrowright || tus.d ? 1 : 0) - (tus.arrowleft || tus.a ? 1 : 0), vy = (tus.arrowdown || tus.s ? 1 : 0) - (tus.arrowup || tus.w ? 1 : 0); const elle = vx || vy;
-      if (!elle && hedefYol && hedefYol.length) { const dx = hedefYol[0][0] - P.x, dy = hedefYol[0][1] - P.y, u = Math.hypot(dx, dy); if (u < 2.5) { hedefYol.shift(); if (!hedefYol.length) hedefYol = null; } else { vx = dx / u; vy = dy / u; } }
+      if (!elle && hedefYol && hedefYol.length) { const dx = hedefYol[0][0] - P.x, dy = hedefYol[0][1] - P.y, u = Math.hypot(dx, dy); if (u < Math.max(2.5, 84 * dt + .5)) { hedefYol.shift(); if (!hedefYol.length) hedefYol = null; } else { vx = dx / u; vy = dy / u; } }
       const n = Math.hypot(vx, vy);
       if (n) { const hiz = 84 * dt, mx = (vx / n) * hiz, my = (vy / n) * hiz * .85, ox = P.x, oy = P.y;
         if (yurunur(P.x + mx, P.y)) P.x += mx; if (yurunur(P.x, P.y + my)) P.y += my;
@@ -425,11 +425,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     }
     // --- çizim
     const yo = +new URLSearchParams(location.search).get("olcek") || Math.max(2, Math.round(Math.min(vh / 270, vw / 330))), w = Math.ceil(vw / yo), h = Math.ceil(vh / yo);
-    if (yo !== olcek || w !== gW || h !== gH) { olcek = yo; gW = dunya.width = w; gH = dunya.height = h; dunya.style.width = w * yo + "px"; dunya.style.height = h * yo + "px"; }
-    const c = dc, T = t / 1000; c.imageSmoothingEnabled = false;
+    if (yo !== olcek || w !== gW || h !== gH) { olcek = yo; gW = w; gH = h; dunya.width = w * 2; dunya.height = h * 2; dunya.style.width = w * yo + "px"; dunya.style.height = h * yo + "px"; }
+    const c = dc, T = t / 1000; c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
     kx = Math.round(gW >= HW ? (HW - gW) / 2 : Math.max(0, Math.min(HW - gW, P.x - gW / 2))); ky = Math.round(gH >= HH ? (HH - gH) / 2 : Math.max(0, Math.min(HH - gH, P.y - 12 - gH * .52)));
     dk(c, 0, 0, gW, gH, "#14224a"); if (!hazirImg) return;
-    c.save(); c.translate(-kx, -ky); c.drawImage(hImg, 0, 0);
+    c.save(); c.translate(-kx, -ky); c.drawImage(hImg, 0, 0, 768, 512);
     // tabelalar
     for (const b in AD2) tabelaCiz(c, AD2[b], KAPI2[b][0], KAPI2[b][1] - (b === "dukkan" ? 62 : 52), RENK[b] || "#7b6a94");
     c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278);
@@ -441,7 +441,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (G.y < P.y) kediCiz(c, G.x, G.y, T);
     tinkoCiz(c, P.x, P.y, P.yon, P.yuru ? 1 + (Math.floor(P.faz) % 2) : 0);
     if (G.y >= P.y) kediCiz(c, G.x, G.y, T);
-    for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(hImg, o[0], o[1], o[2], o[3], o[0], o[1], o[2], o[3]);
+    for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
     if (P.y < 352 && P.x > 580 && P.x < 716) { c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
     c.globalCompositeOperation = "lighter"; LAMBA.forEach(([x, y], i) => { c.globalAlpha = .1 + .05 * Math.sin(T * 2.6 + i * 1.7); c.fillStyle = "#ffb04a"; c.beginPath(); c.arc(x, y - 40, 15, 0, 7); c.fill(); }); c.globalAlpha = 1;
     for (let i = 0; i < 16; i++) { const a = Math.max(0, Math.sin(T * 1.1 + i * 2.3)); if (a < .15) continue; const bx = sacma(i, 7) / 1000 * HW, by = i % 2 ? 150 + sacma(i, 3) / 1000 * 44 : 230 + sacma(i, 5) / 1000 * 170, fx = Math.round(bx + Math.sin(T * .5 + i) * 12), fy = Math.round(by + Math.cos(T * .4 + i * 1.3) * 7); if (deniz(fx, fy)) continue; c.globalAlpha = a * .35; dk(c, fx - 1, fy - 1, 3, 3, "#ffe98a"); c.globalAlpha = a; dk(c, fx, fy, 1, 1, "#fffbd0"); } c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
