@@ -401,3 +401,42 @@ html.inis .ust .sag{backdrop-filter:none;-webkit-backdrop-filter:none;background
 html.icerde .sabit .sahne *{animation-play-state:paused}
 #sesDugme{background:transparent}#sesDugme:hover{background:rgba(255,255,255,.12)}
 html.icerde .gez-hud2{display:none}
+
+/* ===== tur 12: 2B piksel kasaba, Atölye taktik bulucu ===== */
+.dunya{position:absolute;left:0;top:0;z-index:3;display:none;image-rendering:pixelated;cursor:var(--anahtar,pointer)}
+html.yuruyor:not(.icerde) .dunya{display:block}
+html.yuruyor:not(.icerde) .sabit .sahne{visibility:hidden}
+html.yuruyor:not(.icerde) #sirada{display:none}
+.tahta .sol .durumlar{flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px}
+.tahta .sol .durumlar a{font-size:29px;padding:8px 15px 6px}
+.tahta .dene{font:46px/1.12 Tebesir,cursive;color:#fff;margin:8px 0 0;min-height:104px;animation:gir .4s steps(5) both}
+.tahta .ikinci-b{margin-top:16px}
+.tahta .tliste{margin-top:6px}
+@media(max-width:760px){.gez-hud2{bottom:18px;font-size:15px}.gez-hud2 span{display:none}.gez-hud2 span:nth-of-type(2){display:flex}
+  .tahta .sol .durumlar{flex-direction:row;flex-wrap:wrap}.tahta .sol .durumlar a{font-size:22px}.tahta .dene{font-size:32px;min-height:0}}
+
+/* ===== tur 13: telefon düzeni. Kartlar yana kaymaz, alt düğme içeriğin üstüne binmez ===== */
+@media (max-width:760px){
+  html.icerde .sirada2{left:0;right:0;bottom:0;transform:none;justify-content:center;height:50px;font-size:18px;background:#1b1035;border-top:3px solid #fff;padding:2px 0 0;text-shadow:none}
+  .kat>.yuzey{top:33%!important;bottom:50px}
+  .kat>.yuzey .ic{padding:16px 16px 24px}
+  .kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow:visible;margin:18px 0 0;padding:0}
+  .pk{width:auto;height:132px;animation:gir .5s steps(5) both}
+  .pk.ana{grid-column:1/-1;width:auto;height:214px}
+  .pk.ana .kapak{height:96px}.pk.ana strong{top:108px;font-size:21px}
+  .pk i{height:40px}.pk.yolda strong.soru-i{top:40px;bottom:30px;font-size:52px}
+  .pk.yolda b{font-size:15px;top:6px;left:8px}.pk.yolda span{font-size:13px;left:8px;bottom:8px;padding:4px 6px 2px}
+  .urunler{flex-direction:column;overflow:visible;margin:16px 0 0;padding:0;gap:10px}
+  .ur{width:auto;flex:none;display:grid;grid-template-columns:78px 1fr;column-gap:12px;padding:10px;align-content:center}
+  .ur .res{grid-row:1/4;height:78px;margin:0}.ur .res:before{font-size:62px}
+  .ur small{align-self:end}.ur b{font-size:21px}.ur span{font-size:14px;margin-top:3px}
+  .salonlar{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;margin:0 0 10px;padding:0;max-width:none}
+  .salonlar a{text-align:center}
+  .gez-hud2{bottom:14px}
+}
+
+/* ===== imza: iskelenin ucundaki el yazısı not (bulanıktan nete) ===== */
+.iskele-not{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:8;margin:0;font:38px/1.1 Tebesir,cursive;color:#fff;text-shadow:0 3px 0 rgba(20,12,36,.75);white-space:nowrap;pointer-events:none;opacity:0;filter:blur(10px);transition:opacity .9s,filter .9s}
+.iskele-not.acik{opacity:1;filter:none}
+html.icerde .iskele-not{display:none}
+@media (max-width:760px){.iskele-not{font-size:24px;bottom:76px}}
