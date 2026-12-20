@@ -478,3 +478,20 @@ html.yuruyor:not(.icerde) .gecis{display:none}
   html.icerde .gecis{left:0;right:0;bottom:0;transform:none;gap:0;height:50px;border-top:3px solid #fff;background:#1b1035}
   html.icerde .gecis .sirada2{position:static;flex:1;height:auto;border:0;border-left:2px solid rgba(255,255,255,.3);background:none;padding:2px 0 0}
   html.icerde .gecis .onceki{width:54px;border:0;background:none}}
+
+/* ===== tur 15: Sinema = Vizyon (perdede bu haftanın videosu, sıradaki film, kaçırdıysan) ===== */
+.vz-etiket{font:400 20px/1 Jersey,monospace;letter-spacing:.12em;border:3px solid var(--murekkep);padding:7px 10px 5px;align-self:flex-start}
+.perde2 .afis{flex:1.5}
+.perde2 .afis b{font-size:26px}
+.vz-sirada{background:#fff8e2;border:3px solid var(--murekkep);padding:14px 16px 13px;display:flex;flex-direction:column;gap:5px;box-shadow:6px 6px 0 rgba(27,16,53,.16)}
+.vz-sirada small,.vz-bas{font:400 18px/1 Jersey,monospace;letter-spacing:.12em;color:var(--r)}
+.vz-sirada b{font:25px/1.08 Pixelify,monospace}
+.vz-sirada span{font:700 15px/1.2 Nunito,sans-serif;opacity:.75}
+.vz-sirada em{font:400 24px/1 Jersey,monospace;font-style:normal;letter-spacing:.06em;margin-top:3px}
+.vz-bas{margin-top:8px}
+.vz-onceki{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.vz-onceki a{display:flex;align-items:center;gap:12px;color:var(--murekkep);transition:translate .15s steps(3)}
+.vz-onceki img{width:104px;aspect-ratio:16/9;object-fit:cover;border:3px solid var(--murekkep);flex:none;background:#1b1035}
+.vz-onceki b{font:700 15px/1.22 Nunito,sans-serif}
+.yuzey .vz-onceki a:hover{translate:6px 0;color:var(--r)}
+@media(max-width:760px){.vz-etiket{font-size:16px}.perde2 .afis{flex:none;min-height:190px}.perde2 .afis b{font-size:22px}.vz-onceki{overflow:visible}.vz-onceki img{width:96px}}

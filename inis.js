@@ -64,6 +64,8 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     ["hiz", "Zihinden yapacağın 5 işlem hilesi", "VEprphPmLoY"], ["hiz", "Zaman kazandıran 6 işlem hilesi", "cAVUGBMpDt4"], ["hiz ders", "Matematik aslında kolay", "-QYNX_4zn8M"],
     ["erteleme", "Ders çalışmayı sürekli erteliyorsan", "dJuN1k9L32Q"], ["erteleme", "Her şeyi son dakikaya bırakıyorsan", "wtXTv0Zu0XA"],
   ];
+  // Sinema = Vizyon: perdede bu haftanın videosu, yanında sıradaki video ve geri sayımı. Güncelleme: node konsept_inis/vizyon_guncelle.cjs "Sıradaki ad" "2026-12-30T17:00"
+  const VIZYON = {"simdi":["8oU55kHouDU","Matematik Sınavına Nasıl Çalışılır?"],"sirada":["Sınav Rehberi 2: Türkçe","2026-12-23T17:00:00+03:00"],"onceki":[["Qno6w5IH5fM","Yağmur Dinene Kadar Benimle Ders Çalış"],["eKvEsaFwOKY","8 Ders Çalışma Yöntemini Sıraladım: Hangisi En VERİMLİ?"],["Oc3MqZvAu6U","Kar Yağarken Benimle Ders Çalış"]]};
   const SALON = [
     ["Sınav taktikleri", [["TEK GECE", "Hiç çalışmadığın sınava bir gecede hazırlanma", "98TYRslAlIY"], ["8 TİP", "Sınavdan önceki gece hangi hatayı yapıyorsun?", "BFQ-4fJAURc"], ["5 HİLE", "Aşırı hızlı nasıl hesaplama yapılır?", "VEprphPmLoY"], ["6 TEKNİK", "Öğrendiklerini asla unutmamak için 6 teknik", "nDhBjNZ2BlY"], ["3 AŞAMA", "Sınav haftası için ihtiyacın olan tek video", "0Is7sng9Lhw"], ["6 HİLE", "Sınavda zaman kazandıran 6 işlem hilesi", "cAVUGBMpDt4"], ["8 YÖNTEM", "İngilizce öğrenmek aslında çok basit", "u0aeOM28KX0"], ["2. YAZILI", "Bu videoyu 2. yazılın öncesi izle", "Qe5xXdeekkI"]]],
     ["Özel bölümler", [["100 BİN ÖZEL", "Merhaba, ben Tinko. Sizden biri.", "OXIYhbgGoeQ"], ["KAMERA ARKASI", "Sıfırdan tek başıma kısa film yaptım", "SsajEBpGWec"], ["10 DK", "Eğer öğrenciysen, bu videoyu hemen izle", "rJc2cZ5sxgg"], ["5 DK", "Olsun varsın.", "ywMANdlf9i0"]]],
@@ -88,9 +90,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       <div class="salon2"><div class="oyun" style="--n:2"><div class="oust"><span data-h="soru">ZİHİNDEN HESAP</span><span data-h="dogru">★ 0</span></div><div class="ifade" data-h="ifade">Hazır mısın?</div>
       <form autocomplete="off"><input inputmode="numeric" aria-label="Cevabın" placeholder="?" disabled><button type="submit">BAŞLA</button></form><p class="ipucu3" data-h="ipucu">10 soru. Kâğıt kalem yok, kafandan.</p></div>
       <div class="yan" style="--n:3"><div class="oy kapali"><b>DİKKAT TESTİ</b><em>YAKINDA</em><span>Dikkat videosundaki testlerin oynanabilir hali.</span></div><div class="oy kapali"><b>ŞIK ELEME</b><em>YAKINDA</em><span>Bilmediğin soruda yanlış şıkları ayıklama oyunu.</span></div></div></div></div>`,
-    sinema: () => `<div class="geri">3</div><div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(5)}<h2>Sinema</h2></div><div class="salonlar">${SALON.map((s, i) => `<a data-sl="${i}"${i ? "" : ' class="acik"'}>${s[0]}</a>`).join("")}</div></div>
-      <div class="film"><a class="afis" ${yt("OXIYhbgGoeQ")} style="--n:2"><img alt="" draggable="false" data-src="https://i.ytimg.com/vi/OXIYhbgGoeQ/maxresdefault.jpg"><span class="oynat"></span><small>VİZYONDA · 100 BİN ÖZEL</small><b>Merhaba, ben Tinko.<br>Sizden biri.</b></a>
-      <div class="sagfilm" style="--n:3"><div class="biletler kaydir"></div><a class="tumu2" href="https://www.youtube.com/@tinkobey/videos" target="_blank" rel="noopener">Tümü YouTube'da ▸</a></div></div></div>`,
+    sinema: () => `<div class="geri">3</div><div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(5)}<h2>Sinema</h2></div><span class="vz-etiket">BU HAFTA VİZYONDA</span></div>
+      <div class="film"><a class="afis" ${yt(VIZYON.simdi[0])} style="--n:2"><img alt="" draggable="false" data-src="https://i.ytimg.com/vi/${VIZYON.simdi[0]}/maxresdefault.jpg"><span class="oynat"></span><small>ŞİMDİ PERDEDE</small><b>${VIZYON.simdi[1]}</b></a>
+      <div class="sagfilm" style="--n:3"><div class="vz-sirada"><small>SIRADAKİ FİLM</small><b>${VIZYON.sirada[0]}</b><span data-vz="gun"></span><em data-vz="kalan"></em></div>
+      <small class="vz-bas">KAÇIRDIYSAN</small><div class="vz-onceki">${VIZYON.onceki.map((v) => `<a ${yt(v[0])}><img alt="" draggable="false" data-src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg"><b>${v[1]}</b></a>`).join("")}</div>
+      <a class="tumu2" href="https://www.youtube.com/@tinkobey/videos" target="_blank" rel="noopener">Tümü YouTube'da ▸</a></div></div></div>`,
     dukkan: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(6)}<h2>Dükkan</h2><p class="tanim">Vitrin hazırlanıyor. Masanda duracak, işine yarayacak birkaç şey geliyor. Açılınca videoda söyleyeceğim.</p></div><span class="levha2">AÇILIŞ YAKINDA</span></div>
       <div class="urunler">${[["BASILI", "Tinko Ajanda", "Sınav takvimi, haftalık plan, Pomodoro sayfaları.", "#F21817"], ["PDF PAKET", "Sınav Haftası Paketi", "Plan, kontrol listesi ve tekrar kartları bir arada.", "#2b4f9c"], ["KART SETİ", "Ders kartları", "Kütüphane'deki kartların ders ders hali.", "#2f9e8f"]].map((u, i) => `<div class="ur" style="--n:${i + 2};--kr:${u[3]}"><div class="res" style="--g:-${i * .7}s"></div><small>${u[0]}</small><b>${u[1]}</b><span>${u[2]}</span></div>`).join("")}</div></div>`,
   };
@@ -130,12 +134,13 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   })();
 
 
-  // ---------- Sinema: salonlar ----------
+  // ---------- Sinema: vizyon (sıradaki videonun günü ve kalan süre; dakikada bir yenilenir) ----------
   (function () {
-    const yz = kat("sinema").yz, liste = yz.querySelector(".biletler");
-    const doldur = (i) => { liste.innerHTML = SALON[i][1].map((v, n) => `<a class="bilet" ${yt(v[2])} style="--n:${n}"><u>${String(n + 1).padStart(2, "0")}</u><b>${v[1]}<small>${v[0]}</small></b></a>`).join(""); liste.scrollTop = 0; };
-    yz.querySelectorAll("[data-sl]").forEach((a) => a.onclick = () => { yz.querySelectorAll("[data-sl]").forEach((x) => x.classList.toggle("acik", x === a)); doldur(+a.dataset.sl); });
-    doldur(0);
+    const yz = kat("sinema").yz, gun = yz.querySelector('[data-vz="gun"]'), kalan = yz.querySelector('[data-vz="kalan"]'), z = new Date(VIZYON.sirada[1]);
+    gun.textContent = z.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + " · " + String(z.getHours()).padStart(2, "0") + "." + String(z.getMinutes()).padStart(2, "0");
+    const yaz = () => { const dk = Math.floor((z - Date.now()) / 60000), g = Math.floor(dk / 1440), s = Math.floor((dk % 1440) / 60);
+      kalan.textContent = dk <= 0 ? (dk > -10080 ? "Yayında, kanalda izle" : "Yeni film yolda") : dk < 60 ? dk + " dakika sonra" : g ? g + " gün " + s + " saat sonra" : s + " saat " + (dk % 60) + " dk sonra"; };
+    yaz(); setInterval(yaz, 60000);
   })();
 
   // ---------- Odak Kulesi: çalışan sayaç (bu sekmede; hiçbir şey kaydedilmez) ----------
