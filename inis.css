@@ -1,5 +1,5 @@
 /* Ana sayfa: kasabaya iniş. İç mekân sahneleri görsel pikseli (1671x941) cinsinden; inis.js ekrana oturtur. */
-@font-face{font-family:Tebesir;src:url(fontlar/CaveatBrush-Regular.ttf)}
+@font-face{font-family:Tebesir;src:url(fontlar/CaveatBrush-Regular.woff) format("woff"),url(fontlar/CaveatBrush-Regular.ttf) format("truetype")}
 :root{--murekkep:#1b1035}
 .mk>img.zemin{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .c{position:absolute;pointer-events:none}
@@ -323,7 +323,7 @@ html.inis .yol a:hover{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .sirada2:hover{background:rgba(20,12,36,.8)}
 .sirada2 i{width:11px;height:11px;background:var(--s,#fff)}
 
-@media (max-width:760px){
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
   html.inis .giris{display:block;left:18px;right:18px;top:auto;bottom:56px;width:auto;transform:none}
   html.inis .giris h1{font-size:44px}
   html.inis .giris h1+p{font-size:16px;margin-top:10px}
@@ -362,13 +362,13 @@ html.inis .yol a:hover{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 }
 @media (prefers-reduced-motion:reduce){.kat .mk-ic,.pk,.toz i,.buhar i,.yildiz,.cark,.ibre{animation:none!important}}
 .kalem-ipucu{font:400 18px/1 Jersey,monospace;letter-spacing:.08em;color:rgba(255,255,255,.62);margin-top:22px}
-@media (max-width:760px),(pointer:coarse){.kalem-ipucu{display:none}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait),(pointer:coarse){.kalem-ipucu{display:none}}
 html.inis:not(.icerde) .yol{opacity:0;pointer-events:none}
 html.inis .yol{transition:opacity .3s}
 .yuzey .bilet{color:var(--murekkep);padding:8px 14px 7px}
 .bilet b{font-size:17.5px}
 .biletler{gap:8px}
-@media (max-width:760px){.ekran2 .ust2{align-items:flex-start}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.ekran2 .ust2{align-items:flex-start}}
 
 /* ===== tur 11: balon önde, yoldaki kartlar, yürüyüş, ses düğmesi, performans ===== */
 .selam{z-index:6;outline:3px solid #fff}
@@ -412,11 +412,11 @@ html.yuruyor:not(.icerde) #sirada{display:none}
 .tahta .dene{font:46px/1.12 Tebesir,cursive;color:#fff;margin:8px 0 0;min-height:104px;animation:gir .4s steps(5) both}
 .tahta .ikinci-b{margin-top:16px}
 .tahta .tliste{margin-top:6px}
-@media(max-width:760px){.gez-hud2{bottom:18px;font-size:15px}.gez-hud2 span{display:none}.gez-hud2 span:nth-of-type(2){display:flex}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.gez-hud2{bottom:18px;font-size:15px}.gez-hud2 span{display:none}.gez-hud2 span:nth-of-type(2){display:flex}
   .tahta .sol .durumlar{flex-direction:row;flex-wrap:wrap}.tahta .sol .durumlar a{font-size:22px}.tahta .dene{font-size:32px;min-height:0}}
 
 /* ===== tur 13: telefon düzeni. Kartlar yana kaymaz, alt düğme içeriğin üstüne binmez ===== */
-@media (max-width:760px){
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
   html.icerde .sirada2{left:0;right:0;bottom:0;transform:none;justify-content:center;height:50px;font-size:18px;background:#1b1035;border-top:3px solid #fff;padding:2px 0 0;text-shadow:none}
   .kat>.yuzey{top:33%!important;bottom:50px}
   .kat>.yuzey .ic{padding:16px 16px 24px}
@@ -439,7 +439,7 @@ html.yuruyor:not(.icerde) #sirada{display:none}
 .iskele-not{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:8;margin:0;font:38px/1.1 Tebesir,cursive;color:#fff;text-shadow:0 3px 0 rgba(20,12,36,.75);white-space:nowrap;pointer-events:none;opacity:0;filter:blur(10px);transition:opacity .9s,filter .9s}
 .iskele-not.acik{opacity:1;filter:none}
 html.icerde .iskele-not{display:none}
-@media (max-width:760px){.iskele-not{font-size:24px;bottom:76px}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.iskele-not{font-size:24px;bottom:76px}}
 
 /* yürüyüşte sol kat noktaları dünyanın üstünde kalmasın */
 html.yuruyor:not(.icerde) .yol{display:none}
@@ -463,7 +463,7 @@ html.yuruyor:not(.icerde) .yol{display:none}
 .vizgara b{display:block;margin-top:7px;font-weight:700}
 .yuzey .vizgara a:hover{translate:0 -3px;color:#FBFF0A}
 .yuzey .vizgara a:hover .kp{border-color:#FBFF0A}
-@media(max-width:760px){.tahta .sol .soru{font-size:32px;margin-top:12px}.tahta .sol .durumlar{flex-direction:column;flex-wrap:nowrap}.tahta .sol .durumlar a{font-size:22px}.tahta .dene{font-size:28px;min-height:0}.vizgara{grid-template-columns:repeat(2,1fr);overflow:visible}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.tahta .sol .soru{font-size:32px;margin-top:12px}.tahta .sol .durumlar{flex-direction:column;flex-wrap:nowrap}.tahta .sol .durumlar a{font-size:22px}.tahta .dene{font-size:28px;min-height:0}.vizgara{grid-template-columns:repeat(2,1fr);overflow:visible}}
 
 /* ===== tur 14: alttaki geçiş düğmeleri gerçek düğme gibi ===== */
 .gecis{position:fixed;z-index:7;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:stretch}
@@ -474,7 +474,7 @@ html.yuruyor:not(.icerde) .yol{display:none}
 html.icerde .onceki{display:block}
 html.yuruyor:not(.icerde) .gecis{display:none}
 @media(max-height:860px){.tahta .sol .soru{font-size:38px;margin-top:14px}.tahta .sol .durumlar{gap:6px;margin-top:12px}.tahta .sol .durumlar a{font-size:24px;padding:7px 14px 5px}}
-@media(max-width:760px){.gecis{bottom:6px}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.gecis{bottom:6px}
   html.icerde .gecis{left:0;right:0;bottom:0;transform:none;gap:0;height:50px;border-top:3px solid #fff;background:#1b1035}
   html.icerde .gecis .sirada2{position:static;flex:1;height:auto;border:0;border-left:2px solid rgba(255,255,255,.3);background:none;padding:2px 0 0}
   html.icerde .gecis .onceki{width:54px;border:0;background:none}}
@@ -494,4 +494,66 @@ html.yuruyor:not(.icerde) .gecis{display:none}
 .vz-onceki img{width:104px;aspect-ratio:16/9;object-fit:cover;border:3px solid var(--murekkep);flex:none;background:#1b1035}
 .vz-onceki b{font:700 15px/1.22 Nunito,sans-serif}
 .yuzey .vz-onceki a:hover{translate:6px 0;color:var(--r)}
-@media(max-width:760px){.vz-etiket{font-size:16px}.perde2 .afis{flex:none;min-height:190px}.perde2 .afis b{font-size:22px}.vz-onceki{overflow:visible}.vz-onceki img{width:96px}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.vz-etiket{font-size:16px}.perde2 .afis{flex:none;min-height:190px}.perde2 .afis b{font-size:22px}.vz-onceki{overflow:visible}.vz-onceki img{width:96px}}
+
+/* ===== tur 16: her cihazda düzgün açılış ===== */
+/* yan çevrilmiş telefon: düzen sığmıyor, dik çevirmesi istenir */
+.cevir{display:none}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){
+  .cevir{display:flex;position:fixed;inset:0;z-index:99;background:#1b1035;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .cevir i{width:34px;height:56px;border:3px solid #fff;border-radius:7px;animation:cevir 2.4s steps(6) infinite}
+  .cevir b{font:400 26px/1 Jersey,monospace;letter-spacing:.1em;margin-top:8px}
+  .cevir span{font:600 14px/1.3 Nunito,sans-serif;opacity:.7}}
+@keyframes cevir{0%,25%{rotate:90deg}60%,100%{rotate:0deg}}
+/* dar bilgisayar penceresi: üst çubuk taşmasın */
+@media (min-width:761px) and (max-width:1180px) and (orientation:landscape){.ust .sag a.sosyal{display:none}.menu{gap:18px}}
+
+/* ===== tur 17: günün notu, ayarlar ===== */
+.gun-not{position:fixed;left:50%;top:88px;translate:-50% 0;rotate:-1deg;z-index:7;max-width:min(600px,calc(100vw - 36px));background:#fff3c4;color:#1b1035;font:400 25px/1.15 Tebesir,cursive;text-align:left;padding:11px 44px 12px 20px;border:0;box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer;transition:opacity .25s;animation:notgel .6s .9s both}
+.gun-not:before{content:"";position:absolute;left:50%;top:-9px;width:64px;height:18px;translate:-50% 0;rotate:2deg;background:rgba(242,24,23,.72)}
+.gun-not i{position:absolute;right:14px;top:9px;font:400 24px/1 Jersey,monospace;font-style:normal;opacity:.45}
+.gun-not:hover i{opacity:1}
+html.icerde .gun-not,html.yuruyor .gun-not,html.menu-acik .gun-not{opacity:0;pointer-events:none}
+@keyframes notgel{from{opacity:0;filter:blur(7px);translate:-50% -10px}}
+.menu .yalniz-tel{display:none}
+.ayar-kutu{width:min(540px,100%)}
+.ayar-kutu h2{margin-bottom:14px}
+.ayar-satir{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:2px dashed rgba(27,16,53,.22)}
+.ayar-satir b{display:block;font:400 28px/1 Jersey,monospace;letter-spacing:.04em}
+.ayar-satir span{display:block;font:600 14px/1.4 Nunito,sans-serif;opacity:.72;margin-top:5px;max-width:270px}
+.ayar-sec{display:flex;flex:none;border:3px solid #1b1035}
+.ayar-sec button{font:400 22px/1 Jersey,monospace;letter-spacing:.06em;min-width:76px;min-height:46px;padding:0 14px;background:transparent;color:#1b1035;border:0;cursor:pointer}
+.ayar-sec button.secili{background:#1b1035;color:#fff}
+.ayar-oto{flex:none;font:400 22px/1 Jersey,monospace;letter-spacing:.06em;min-width:152px;min-height:46px;display:grid;place-items:center;border:3px dashed rgba(27,16,53,.45);opacity:.75}
+.ayar-alt{font:600 13px/1.4 Nunito,sans-serif;opacity:.6;margin:14px 0 0;padding-top:12px;border-top:2px dashed rgba(27,16,53,.22)}
+html.az *,html.az *:before,html.az *:after{animation:none!important;transition:none!important}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .gun-not{top:70px;font-size:21px;padding:9px 38px 10px 16px}
+  .menu .yalniz-tel{display:block}
+  .ayar-satir{gap:10px}.ayar-satir b{font-size:24px}.ayar-satir span{font-size:13px}
+  .ayar-sec button{min-width:62px;padding:0 10px;font-size:20px}.ayar-oto{min-width:124px;font-size:20px}}
+@media (min-width:761px) and (max-width:1180px) and (orientation:landscape){.ust .sag .iletisim{display:none}}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.gun-not{left:18px;right:18px;max-width:none;translate:none;animation-name:notgel2}}
+@keyframes notgel2{from{opacity:0;filter:blur(7px);translate:0 -10px}}
+
+/* ===== tur 18: tarihli kartlar (günü gelince açılır) + tabelada "burada ne var" ===== */
+.pk.acik:not(.ana) .kapak{height:92px}
+.pk.acik:not(.ana) b{background:var(--murekkep);padding:5px 8px 3px;left:10px;top:10px}
+.pk.acik:not(.ana) strong{top:104px;font-size:20px}
+.pk.acik:not(.ana):hover{animation-play-state:paused}
+.pk .yeni{position:absolute;right:-9px;top:-11px;z-index:2;text-decoration:none;font:400 19px/1 Jersey,monospace;letter-spacing:.1em;background:#FBFF0A;color:var(--murekkep);padding:6px 9px 4px;outline:3px solid var(--murekkep);rotate:5deg}
+.sabit .tabela[data-ne]:after{content:"· " attr(data-ne);font-weight:600;white-space:nowrap;overflow:hidden;max-width:0;margin-left:-7px;opacity:0;transition:max-width .25s steps(5),opacity .2s,margin .25s steps(5)}
+.sabit .tabela[data-ne]:hover:after,.sabit .tabela[data-ne]:focus-visible:after,.sabit .tabela[data-ne].yakin:after{max-width:11em;margin-left:0;opacity:.9}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
+  .kartlar[data-y="2"]{grid-template-columns:repeat(2,1fr)}.kartlar[data-y="1"],.kartlar[data-y="0"]{grid-template-columns:1fr}
+  .pk.ana{order:-1}
+  .pk.acik:not(.ana){grid-column:1/-1;height:78px}
+  .pk.acik:not(.ana) .kapak{width:108px;height:100%;border-bottom:0;border-right:3px solid var(--murekkep)}
+  .pk.acik:not(.ana) b{font-size:15px;left:6px;top:6px;padding:4px 6px 2px}
+  .pk.acik:not(.ana) strong{left:120px;right:104px;top:50%;translate:0 -50%;font-size:16px}
+  .pk.acik:not(.ana) .dugmeler2{left:auto;right:10px;bottom:50%;translate:0 50%}
+  .pk .yeni{right:-5px;top:-9px;font-size:15px;padding:4px 7px 2px}
+}
+
+/* tur 19: klavyeyle gezenler için odak halkası (fareyle tıklayınca çıkmaz) */
+.inis :focus-visible:not(input){outline:3px solid #FBFF0A;outline-offset:3px}

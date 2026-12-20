@@ -1,8 +1,8 @@
-@font-face{font-family:"Pixelify";src:url(fontlar/PixelifySans-Bold.ttf);font-display:swap}
-@font-face{font-family:"Jersey";src:url(fontlar/Jersey10-Regular.ttf);font-display:swap}
-@font-face{font-family:"Familjen";src:url(fontlar/FamiljenGrotesk-SemiBold.ttf);font-weight:600;font-display:swap}
-@font-face{font-family:"Familjen";src:url(fontlar/FamiljenGrotesk-Bold.ttf);font-weight:700;font-display:swap}
-@font-face{font-family:"Nunito";src:url(fontlar/Nunito-VariableFont_wght.ttf);font-weight:200 1000;font-display:swap}
+@font-face{font-family:"Pixelify";src:url(fontlar/PixelifySans-Bold.woff) format("woff"),url(fontlar/PixelifySans-Bold.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Jersey";src:url(fontlar/Jersey10-Regular.woff) format("woff"),url(fontlar/Jersey10-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:"Familjen";src:url(fontlar/FamiljenGrotesk-SemiBold.woff) format("woff"),url(fontlar/FamiljenGrotesk-SemiBold.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Familjen";src:url(fontlar/FamiljenGrotesk-Bold.woff) format("woff"),url(fontlar/FamiljenGrotesk-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fontlar/Nunito-VariableFont_wght.woff) format("woff"),url(fontlar/Nunito-VariableFont_wght.ttf) format("truetype");font-weight:200 1000;font-display:swap}
 
 :root{
   --gorsel:url(gorsel/kasaba_a.webp); --ortu:42,22,64;
@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tur{display:none}
 
 /* ---------- telefon: kamera turu ---------- */
-@media (max-width:760px){
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){
   .sahne:before{background:linear-gradient(180deg,rgba(28,14,44,.75) 0,rgba(28,14,44,0) 14%)}
   .ust{padding:16px 18px}
   .logo img{height:32px}
