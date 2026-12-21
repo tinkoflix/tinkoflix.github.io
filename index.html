@@ -19,10 +19,13 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script src="ayar.js"></script>
+<link rel="preload" as="font" type="font/woff" href="fontlar/PixelifySans-Bold.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="fontlar/Jersey10-Regular.woff" crossorigin>
 <link rel="stylesheet" href="stil.css">
 <link rel="stylesheet" href="inis.css">
 </head>
 <body>
+<div class="acilis-im" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- sabit sahne: kasaba ve bina içleri (inis.js kurar). Sayfa kaymaz; tekerlek, ok tuşu ya da tabela bir sonraki binaya geçirir. -->
 <div class="sabit" id="sabit">
   <div class="sahne" id="sahne">
@@ -30,13 +33,13 @@
     <div class="klon vapur"></div>
     <div class="neon"></div>
     <div class="ampuller"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <a class="tabela" data-b="kutuphane" data-ne="kartlar" href="#kutuphane" style="--x:57;--y:22;--g:0s">Kütüphane</a>
-    <a class="tabela" data-b="atolye" data-ne="taktikler" href="#atolye" style="--x:74;--y:28;--g:.4s">Atölye</a>
-    <a class="tabela" data-b="kule" data-ne="odak sayacı" href="#kule" style="--x:86;--y:19;--g:.8s">Odak Kulesi</a>
-    <a class="tabela" data-b="arcade" data-ne="oyunlar" href="#arcade" style="--x:92;--y:38;--g:1.2s">Arcade</a>
-    <a class="tabela" data-b="dukkan" data-ne="yakında" href="#dukkan" style="--x:56;--y:59;--g:1.6s">Dükkan</a>
-    <a class="tabela" data-b="sinema" data-ne="videolar" href="#sinema" style="--x:86;--y:55;--g:2s">Sinema</a>
-    <a class="tabela" data-b="ofis" data-ne="iş birliği" href="#ofis" style="--x:41;--y:41;--g:2.4s">Ofis</a>
+    <a class="tabela" data-b="kutuphane" data-ne="Yazdırılabilir çalışma kartları, ücretsiz" href="#kutuphane" style="--x:57;--y:22;--g:0s">Kütüphane</a>
+    <a class="tabela" data-b="atolye" data-ne="Derdini seç, taktiği ve videosu gelsin" href="#atolye" style="--x:74;--y:28;--g:.4s">Atölye</a>
+    <a class="tabela" data-b="kule" data-ne="Odak sayacı: çalış, mola ver" href="#kule" style="--x:86;--y:19;--g:.8s">Odak Kulesi</a>
+    <a class="tabela" data-b="arcade" data-ne="Zihin ısıtan üç küçük oyun" href="#arcade" style="--x:92;--y:38;--g:1.2s">Arcade</a>
+    <a class="tabela" data-b="dukkan" data-ne="Ücretsiz duvar kâğıtları" href="#dukkan" style="--x:56;--y:59;--g:1.6s">Dükkan</a>
+    <a class="tabela" data-b="sinema" data-ne="Bu haftanın videosu, vaktine göre seçenekler" href="#sinema" style="--x:86;--y:55;--g:2s">Sinema</a>
+    <a class="tabela" data-b="ofis" data-ne="İş birliği ve iletişim" href="#ofis" style="--x:41;--y:41;--g:2.4s">Ofis</a>
   </div>
   <div class="karart" id="karart"></div>
 </div>
@@ -67,8 +70,7 @@
 <section class="giris" id="giris">
   <p class="ust-baslik">Sınav taktikleri · ücretsiz kartlar · küçük araçlar</p>
   <h1>Tinko Kasabası</h1>
-  <p>Videolarda anlattıklarım burada, tek yerde. Kasabaya in, Tinko'yla dolaş; ya da aşağı kaydırıp binaların içine gir.</p>
-  <p class="kalem-ipucu">Kalem senin: boş bir yere basılı tutup çizebilirsin.</p>
+  <p>Videolarda anlattıklarım burada, tek yerde.</p>
   <div class="dugmeler">
     <a class="dugme" href="#kutuphane" data-gez>Kasabaya in ↓</a>
     <a class="ikincil" href="https://www.youtube.com/@tinkobey" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Son video</a>

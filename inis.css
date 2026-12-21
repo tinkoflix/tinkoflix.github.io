@@ -542,8 +542,8 @@ html.az *,html.az *:before,html.az *:after{animation:none!important;transition:n
 .pk.acik:not(.ana) strong{top:104px;font-size:20px}
 .pk.acik:not(.ana):hover{animation-play-state:paused}
 .pk .yeni{position:absolute;right:-9px;top:-11px;z-index:2;text-decoration:none;font:400 19px/1 Jersey,monospace;letter-spacing:.1em;background:#FBFF0A;color:var(--murekkep);padding:6px 9px 4px;outline:3px solid var(--murekkep);rotate:5deg}
-.sabit .tabela[data-ne]:after{content:"· " attr(data-ne);font-weight:600;white-space:nowrap;overflow:hidden;max-width:0;margin-left:-7px;opacity:0;transition:max-width .25s steps(5),opacity .2s,margin .25s steps(5)}
-.sabit .tabela[data-ne]:hover:after,.sabit .tabela[data-ne]:focus-visible:after,.sabit .tabela[data-ne].yakin:after{max-width:11em;margin-left:0;opacity:.9}
+.bina-ipucu{position:fixed;z-index:30;font:600 14px/1 Nunito,sans-serif;color:#fff;background:rgba(20,12,36,.9);padding:8px 11px;border-radius:6px;white-space:nowrap;opacity:0;translate:0 -4px;transition:opacity .15s,translate .15s;pointer-events:none}
+.bina-ipucu.acik{opacity:1;translate:0 0}
 @media (max-width:760px),(max-width:1100px) and (orientation:portrait){
   .kartlar[data-y="2"]{grid-template-columns:repeat(2,1fr)}.kartlar[data-y="1"],.kartlar[data-y="0"]{grid-template-columns:1fr}
   .pk.ana{order:-1}
@@ -557,3 +557,239 @@ html.az *,html.az *:before,html.az *:after{animation:none!important;transition:n
 
 /* tur 19: klavyeyle gezenler için odak halkası (fareyle tıklayınca çıkmaz) */
 .inis :focus-visible:not(input){outline:3px solid #FBFF0A;outline-offset:3px}
+
+/* ===== tur 20 (22 Ara): açılış, Atölye sığar, Sinema kapağı kesilmez ===== */
+/* açılış: kasaba görseli gelene kadar yarım sahne görünmez; gelince bulanıktan nete açılır */
+html.inis .klon{background-image:none}
+html.acilis .sabit{visibility:hidden}
+html.acilis .giris,html.acilis .gecis,html.acilis .yol,html.acilis .gun-not{display:none!important}
+html.acilis .ust{opacity:0}
+.acilis-im{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;gap:10px;pointer-events:none}
+html.acilis .acilis-im{display:flex}
+.acilis-im i{width:12px;height:12px;background:#fff;opacity:0;animation:acilisnokta .9s steps(3) .35s infinite}
+.acilis-im i:nth-child(1){background:#F21817}.acilis-im i:nth-child(2){background:#FBFF0A;animation-delay:.5s}.acilis-im i:nth-child(3){animation-delay:.65s}
+@keyframes acilisnokta{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-6px)}}
+html.inis .ust{transition:opacity .45s}
+html.acildi .sabit{animation:sahneac .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sahneac{from{opacity:0;filter:blur(12px);transform:scale(1.025)}to{opacity:1;filter:blur(0);transform:none}}
+html.acildi .giris>*{animation-duration:.6s}
+html.acildi .giris>:nth-child(n+3){animation-delay:.22s}html.acildi .giris>:nth-child(n+4){animation-delay:.28s}html.acildi .giris>:nth-child(n+5){animation-delay:.34s}
+
+/* Atölye: başlık öbür binalarla aynı piksel yazı; sol sütun tahtanın boyuna her ekranda sığar (ölçüler sahne ölçüsünde, ekran yüksekliğine bağlı değil) */
+.tahta .sol h2{font:54px/1 Pixelify,monospace;margin-top:6px}
+.tahta .sol .cizgi{margin-top:8px}
+.tahta .sol .soru{font-size:36px;margin-top:14px}
+.tahta .sol .soru-alt{margin-top:4px}
+.tahta .sol .durumlar{gap:6px;margin-top:10px}
+.tahta .sol .durumlar a{font-size:24px;padding:6px 14px 4px}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.tahta .sol h2{font-size:38px}.tahta .sol .soru{font-size:30px}.tahta .sol .durumlar a{font-size:22px;padding:8px 14px 6px}}
+
+/* Sinema: kapak 16:9 kutuda bütün görünür; başlık kapağın üstünde değil altında */
+.perde2 .afis{align-self:flex-start}
+.perde2 .afis{flex:none;width:480px;padding:0;display:block;background:#1b1035;border:3px solid var(--murekkep);box-shadow:6px 6px 0 rgba(27,16,53,.16);overflow:visible}
+.perde2 .afis:before,.perde2 .afis:after{content:none}
+.perde2 .afis>img{position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0a0a0a}
+.perde2 .afis>small{display:block;padding:11px 14px 0;font-size:17px}
+.perde2 .afis>b{display:block;padding:0 14px 11px;margin-top:4px;font-size:21px;line-height:1.1}
+.perde2 .afis .oynat{left:50%;top:0;right:auto;width:64px;height:64px;margin:calc(28.125% - 32px) 0 0 -26px;filter:drop-shadow(0 3px 0 rgba(10,10,10,.55))}
+.perde2 .sagfilm{flex:1;min-width:0}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.perde2 .film{align-items:stretch}.perde2 .afis{width:auto;min-height:0}.perde2 .afis>b{font-size:19px}}
+.perde2 .afis .oynat{left:auto;right:14px;top:auto;bottom:13px;width:34px;height:34px;margin:0;background:#FBFF0A;filter:none}
+.perde2 .afis>small,.perde2 .afis>b{padding-right:60px}
+html.acildi .gecis,html.acildi .yol,html.acildi .gun-not{animation:belir .45s .35s both}
+@keyframes belir{from{opacity:0}}
+
+/* ===== tur 21 (21 Ara gece): kart önizlemesi, Atölye sayfalama + Denedim, odak modu, oyun sonu videosu, Ofis adımları ===== */
+/* Kütüphane: önizleme */
+.pk.acik{cursor:var(--anahtar,pointer)}
+.yuzey .pk .buyut{position:absolute;right:8px;top:8px;z-index:2;font:400 16px/1 Jersey,monospace;letter-spacing:.08em;background:rgba(27,16,53,.88);color:#fff;padding:5px 7px 3px;opacity:0;transition:opacity .15s}
+.pk.acik:hover .buyut,.pk .buyut:focus-visible{opacity:1}
+@media (hover:none){.yuzey .pk .buyut{opacity:1}}
+.onz-kutu{width:min(1040px,100%);display:flex;gap:26px;align-items:flex-start;padding:26px}
+.onz-sayfa{flex:1;min-width:0;border:3px solid #1b1035;background:#fff;box-shadow:6px 6px 0 rgba(27,16,53,.18)}
+.onz-sayfa img{display:block;width:100%;height:auto;max-height:calc(100dvh - 110px);object-fit:contain}
+.onz-yan{width:250px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:6px}
+.onz-yan .sira b{font-weight:400}
+.onz-yan h2{font-size:34px;line-height:1.05;margin:0}
+.onz-yan .tanim{font-size:15px;margin:0 0 6px}
+.onz-yan .dg{align-self:stretch;justify-content:center;font-size:21px}
+.onz-yan .dg.ince{background:none;color:#1b1035;box-shadow:none;outline:3px solid #1b1035;outline-offset:-3px}
+.onz-yan .dg[hidden]{display:none}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.onz-kutu{flex-direction:column;gap:14px;padding:44px 14px 16px}.onz-yan{width:auto;align-self:stretch}.onz-yan h2{font-size:28px}.onz-sayfa{flex:none;width:100%}.onz-sayfa img{max-height:46dvh}}
+
+/* Atölye: videolar üçer üçer, okla sayfalanır; "Bunu denedim" */
+.tahta .sag2{display:flex;flex-direction:column;min-width:0;flex:1}
+.tahta .dene{min-height:0}
+.denedim{align-self:flex-start;margin-top:8px;font:700 14px/1 Nunito,sans-serif;color:rgba(255,255,255,.82);border:2px dashed rgba(255,255,255,.4);border-radius:8px;padding:7px 11px 6px;cursor:var(--anahtar,pointer);transition:background .15s,color .15s,border-color .15s}
+.yuzey .denedim:hover{border-color:#fff;color:#fff}
+.yuzey .denedim.oldu{background:#22C55E;border:2px solid #22C55E;color:#0a2a14}
+.tahta .sol .durumlar a.oldu::after{content:"✓";color:#22C55E;opacity:1}
+.tahta .sol .durumlar a.oldu.acik::after{color:#0a2a14}
+.tahta .tliste.vizgara{flex:none;overflow:visible}
+.vizgara a.sg{display:none}
+.sayfala{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:8px;font:700 14px/1 Nunito,sans-serif;color:rgba(255,255,255,.7)}
+.sayfala[hidden]{display:none}
+.yuzey .sayfala a{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.45);border-radius:8px;color:#fff;font:700 22px/1 Nunito,sans-serif;padding-bottom:3px;cursor:var(--anahtar,pointer);transition:background .15s,color .15s}
+.yuzey .sayfala a:hover{background:#FBFF0A;border-color:#FBFF0A;color:#1b1035}
+.yuzey .sayfala a.yok{opacity:.3;pointer-events:none}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.vizgara a.sg{display:block}.sayfala{display:none}}
+
+/* Odak Kulesi: bugünün turları + sayaç çalışırken odak modu */
+.kadran .turlar{display:flex;align-items:center;gap:7px;margin-top:14px;font:400 17px/1 Jersey,monospace;letter-spacing:.08em;color:var(--murekkep)}
+.kadran .turlar i{width:11px;height:11px;border:2px solid var(--murekkep);opacity:.45}
+.kadran .turlar i.d{background:#F21817;border-color:var(--murekkep);opacity:1}
+.kadran .turlar span{margin-left:6px;opacity:.7}
+.kadran .tanim{margin-top:10px}
+html.inis .yol,html.inis .gecis{transition:opacity .45s}
+.kat[data-b=kule] .mk-ic>img.zemin{transition:filter 1.2s}
+.kadran .secim,.kadran .tanim,.kadran h2{transition:opacity .5s}
+html.odak .kat[data-b=kule] .mk-ic>img.zemin{filter:brightness(.55) saturate(.85)}
+html.odak .kadran .secim,html.odak .kadran .tanim,html.odak .kadran h2{opacity:0;pointer-events:none}
+html.odak:not(.uyan):has(.kat[data-b=kule].acik) .ust,html.odak:not(.uyan):has(.kat[data-b=kule].acik) .yol,html.odak:not(.uyan):has(.kat[data-b=kule].acik) .gecis{opacity:0;pointer-events:none}
+html.odak.uyan .kadran .secim,html.odak.uyan .kadran h2{opacity:1;pointer-events:auto}
+
+/* Arcade: oyun bitince videosu */
+.ovideo{align-self:flex-start;margin-top:6px;font:400 19px/1 Jersey,monospace;letter-spacing:.08em;color:#1b1035;background:#8ff3ff;padding:7px 11px 5px}
+.ovideo[hidden]{display:none}
+.yuzey a.ovideo:hover{background:#FBFF0A;translate:0 -2px}
+
+/* Ofis: nasıl çalışıyoruz + media kit */
+.ofis .adim3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.ofis .adim3 div{display:flex;gap:10px;align-items:flex-start}
+.ofis .adim3 b{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:#1b1035;color:#fff;font:400 22px/1 Jersey,monospace;padding-top:2px}
+.ofis .adim3 p{font:600 14px/1.4 Nunito,sans-serif;margin:3px 0 0}
+.ofis-alt{flex-wrap:wrap}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.ofis .adim3{grid-template-columns:1fr;gap:10px}}
+.yuzey a.ovideo{color:#1b1035}
+
+/* ===== tur 22 (21 Ara gece): Kütüphane damga + kullanım, Sinema bilet gişesi, Arcade Dikkat Testi, Dükkan hediye rafı ===== */
+/* Kütüphane */
+.pk .damga{display:none;position:absolute;right:8px;top:46px;z-index:2;text-decoration:none;font:400 17px/1 Jersey,monospace;letter-spacing:.1em;color:#0f7a37;background:rgba(255,253,246,.94);border:3px solid #22C55E;padding:5px 7px 3px;rotate:-7deg}
+.pk.indi .damga{display:block;animation:damga .35s steps(4) both}
+@keyframes damga{from{opacity:0;scale:1.7}}
+.etiket2{font:400 17px/1 Jersey,monospace;letter-spacing:.12em;color:#F21817;margin-top:4px}
+.nasil{margin:0 0 6px;padding-left:20px;font:600 14px/1.4 Nunito,sans-serif}
+.nasil li{margin-top:3px}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.pk .damga{top:8px;right:auto;left:74px;font-size:14px}}
+
+/* Sinema: bilet gişesi */
+.gise{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.gise small{font:400 18px/1 Jersey,monospace;letter-spacing:.12em;color:var(--r)}
+.gise div{display:flex;gap:8px}
+.yuzey .gise a{position:relative;font:400 20px/1 Jersey,monospace;letter-spacing:.08em;color:var(--murekkep);background:#fff8e2;border:3px solid var(--murekkep);padding:8px 13px 6px;cursor:var(--anahtar,pointer);transition:translate .15s steps(3),background .15s,color .15s}
+.yuzey .gise a:before,.yuzey .gise a:after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#fbe2bb;border:3px solid var(--murekkep)}
+.yuzey .gise a:before{left:-7px;clip-path:inset(0 0 0 50%)}.yuzey .gise a:after{right:-7px;clip-path:inset(0 50% 0 0)}
+.yuzey .gise a:hover{translate:0 -3px;background:#FBFF0A}
+.yuzey .gise a.acik{background:var(--r);color:#fff}
+.perde2 .afis.degis>img{animation:perdegec .45s steps(6) both}
+@keyframes perdegec{from{opacity:0;filter:blur(8px) brightness(2)}}
+.perde2 .afis.dikey>img{object-fit:contain}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.gise{align-items:flex-start}.gise div{flex-wrap:wrap}.yuzey .gise a{font-size:18px;padding:9px 12px 7px}}
+
+/* Arcade: oyun seçici + Dikkat Testi */
+.oyun[hidden]{display:none}
+.yan .oy{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;color:#fff;cursor:var(--anahtar,pointer);transition:translate .15s steps(3),background .15s,border-color .15s}
+.yan a.oy:hover{translate:-4px 0;border-color:#fff}
+.yan .oy b{font-size:21px}
+.yan .oy span{font-size:14px;margin-top:4px}
+.yan .oy.sec b:after{content:" ◂";color:#FBFF0A}
+.yan .oy.kapali{cursor:default;flex:.7}
+.yan .oy.kapali em{margin-top:4px;font-size:18px}
+.kelime{letter-spacing:.04em;transition:scale .12s}
+.kelime.iyi{scale:1.08}.kelime.kotu{animation:salla .3s steps(4)}
+.renkler{display:flex;gap:10px}
+.yuzey .renkler a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:400 24px/1 Jersey,monospace;letter-spacing:.08em;color:#fff;background:#13143b;border:3px solid #8ff3ff;padding:9px 6px 7px;cursor:var(--anahtar,pointer);transition:background .12s,color .12s,translate .12s steps(2)}
+.yuzey .renkler a:hover{background:#fff;color:#1b1035;translate:0 -2px}
+.yuzey .renkler a.tek{background:#FBFF0A;color:#1b1035;border-color:#FBFF0A}
+.renkler kbd{font:400 15px/1 Jersey,monospace;opacity:.55;border:2px solid currentColor;padding:1px 4px 0}
+.ipucu3 b{color:#FBFF0A}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.renkler{flex-wrap:wrap}.yuzey .renkler a{flex:1 1 40%;font-size:22px;padding:13px 6px 11px}.renkler kbd{display:none}.yan .oy{flex:none}}
+@media (hover:none){.renkler kbd{display:none}}
+
+/* Dükkan: hediye rafı */
+.hsec{display:flex;gap:0;align-self:flex-start;margin-top:10px;border:3px solid var(--murekkep);box-shadow:4px 5px 0 rgba(70,35,10,.22)}
+.yuzey .hsec a{font:400 20px/1 Jersey,monospace;letter-spacing:.08em;color:var(--murekkep);background:#fffdf6;padding:9px 13px 7px;white-space:nowrap;cursor:var(--anahtar,pointer)}
+.yuzey .hsec a.acik{background:var(--murekkep);color:#fff}
+.raf{display:flex;gap:16px;align-items:flex-end;margin-top:auto;margin-left:170px}
+.hd{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;animation:gir .5s steps(5) both;animation-delay:calc(var(--n)*.06s)}
+.hd .hg{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#1b1035;border:3px solid var(--murekkep);box-shadow:5px 6px 0 rgba(70,35,10,.25);overflow:hidden;transition:translate .15s steps(3),box-shadow .15s}
+.raf[data-hs=tel] .hd{align-items:center}
+.raf[data-hs=tel] .hd .hg{width:98px;aspect-ratio:9/16}
+.hd .hg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hd a.hg i{position:absolute;left:0;right:0;bottom:0;font:400 17px/1 Jersey,monospace;font-style:normal;letter-spacing:.1em;text-align:center;color:#1b1035;background:#FBFF0A;padding:6px 0 4px;translate:0 100%;transition:translate .15s steps(3)}
+.hd a.hg:hover{translate:0 -4px;box-shadow:7px 10px 0 rgba(70,35,10,.25)}
+.hd a.hg:hover i,.hd a.hg:focus-visible i{translate:0 0}
+@media (hover:none){.hd a.hg i{translate:0 0}}
+.hd b{font:19px/1.1 Pixelify,monospace;margin-top:9px}
+.hd small{font:400 16px/1 Jersey,monospace;letter-spacing:.08em;opacity:.65;margin-top:3px}
+.raf[data-hs=tel] .hd b,.raf[data-hs=tel] .hd small{text-align:center;align-self:center}
+.hd.yolda2 .hg{background:repeating-linear-gradient(45deg,rgba(27,16,53,.1) 0 8px,transparent 8px 16px);border-style:dashed;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.hd.yolda2 .hg i{font:400 54px/1 Jersey,monospace;font-style:normal;color:var(--murekkep);opacity:.5}
+.hd.yolda2 b{opacity:.6}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.raf{margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-items:end}.raf[data-hs=tel]{grid-template-columns:repeat(3,1fr)}.raf[data-hs=tel] .hd .hg{width:100%}.hd b{font-size:17px}.hsec{margin-top:0}}
+/* tur 22 cilası: biletler sade koçanlı, bilgisayar rafında hazır görseller daha büyük */
+.yuzey .gise a:before,.yuzey .gise a:after{content:none}
+.yuzey .gise a{border-left:3px dashed var(--murekkep);box-shadow:-6px 0 0 #fff8e2,-9px 0 0 var(--murekkep);margin-left:9px}
+.yuzey .gise a.acik{box-shadow:-6px 0 0 var(--r),-9px 0 0 var(--murekkep);border-left-color:#fff}
+.yuzey .gise a:hover{box-shadow:-6px 0 0 #FBFF0A,-9px 0 0 var(--murekkep)}
+.gise div{gap:10px}
+.raf[data-hs=pc] .hd{flex:1.7}.raf[data-hs=pc] .hd.yolda2{flex:.8}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.raf[data-hs=pc] .hd,.raf[data-hs=pc] .hd.yolda2{flex:none}}
+
+/* tur 23 (21 Ara): Atölye sorusu ilk bakışta okunur, taktik bir bilgi kartında durur */
+.tahta .sol .soru{font:54px/1 Tebesir,cursive;color:#fff;margin:16px 0 0;white-space:nowrap}
+.tahta .sol .soru em{font-style:normal;color:#FBFF0A}
+.tahta .sol .soru-alt{font:24px/1.1 Tebesir,cursive;color:#FBFF0A;opacity:.9;margin:6px 0 0}
+.tahta .sol .durumlar{margin-top:12px;gap:7px}
+.tahta .sol .durumlar a{padding:8px 14px 6px}
+.tahta .bilgi{position:relative;display:flex;flex-direction:column;background:#fff8e2;color:#1b1035;border-left:8px solid #FBFF0A;border-radius:4px 10px 10px 4px;padding:14px 20px 14px 18px;box-shadow:6px 7px 0 rgba(0,0,0,.35);rotate:-.4deg}
+.tahta .bilgi .etiket{display:flex;align-items:center;gap:8px;color:#1b1035;opacity:.8}
+.tahta .bilgi .etiket i{flex:none;width:20px;height:20px;border-radius:50%;background:#1b1035;color:#FBFF0A;font:800 13px/20px Nunito,sans-serif;font-style:normal;text-align:center;letter-spacing:0}
+.tahta .bilgi .dene{color:#1b1035;font:36px/1.1 Tebesir,cursive;margin-top:8px}
+.tahta .bilgi .denedim{color:#1b1035;border-color:rgba(27,16,53,.45);margin-top:10px}
+.yuzey .bilgi .denedim:hover{border-color:#1b1035;color:#1b1035}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.tahta .sol .soru{font-size:40px;margin-top:12px}.tahta .sol .soru-alt{font-size:21px}.tahta .bilgi .dene{font-size:27px}.tahta .bilgi{padding:12px 14px}}
+.tahta .sol .soru{display:block}.tahta .sol .soru em{display:inline}
+
+/* tur 24: taktik kartı tek satır, kısa ve öz */
+.tahta .bilgi{padding:10px 16px 11px 16px;rotate:none}
+.tahta .bilgi .satir{position:static;display:flex;align-items:center;gap:14px;margin-top:5px}
+.tahta .bilgi .dene{flex:1;min-width:0;font:31px/1.05 Tebesir,cursive;margin:0}
+.tahta .bilgi .denedim{flex:none;align-self:center;margin:0;white-space:nowrap}
+.tahta .bilgi .etiket{font-size:12px}.tahta .bilgi .etiket i{width:17px;height:17px;font:800 11px/17px Nunito,sans-serif}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.tahta .bilgi .satir{flex-direction:column;align-items:flex-start;gap:8px}.tahta .bilgi .dene{font-size:26px}}
+.tahta .bilgi{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:6px}
+.tahta .bilgi .satir{display:contents}
+.tahta .bilgi .denedim{grid-column:2;grid-row:1;padding:5px 9px 4px;font-size:13px}
+.tahta .bilgi .dene{grid-column:1/3;grid-row:2;font:29px/1.05 Tebesir,cursive}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.tahta .bilgi .dene{font-size:25px}}
+
+/* ---------- tur 25: telefona kaydet, iyi gider, ortam sesi, Aklında Tut, gönder, gece yarısı ---------- */
+.bildirim{position:fixed;left:50%;bottom:86px;z-index:60;translate:-50% 12px;font:700 15px/1.2 Nunito,sans-serif;color:#1b1035;background:#FBFF0A;padding:11px 16px;border:3px solid #1b1035;box-shadow:5px 6px 0 rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .18s,translate .18s steps(3);max-width:calc(100vw - 32px);text-align:center}
+.bildirim.acik{opacity:1;translate:-50% 0}
+.gonder{font:700 13px/1 Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:var(--anahtar,pointer);opacity:.8}
+.gonder:hover,.gonder:focus-visible{opacity:1}
+.onz-yan .ikili{display:flex;gap:8px;align-self:stretch}
+.onz-yan .ikili .dg{flex:1;font-size:18px;padding-left:6px;padding-right:6px}
+.onz-yan .ikili .dg[hidden]+.dg{flex:1}
+.tahta .bilgi .iyi{grid-column:1/3;grid-row:3;display:flex;align-items:center;gap:8px;margin:0;padding-top:7px;border-top:2px dashed rgba(27,16,53,.22);font:600 14px/1.1 Nunito,sans-serif;color:#1b1035}
+.tahta .bilgi .iyi span{opacity:.7}
+.tahta .bilgi .iyi a[data-iyi]{font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:var(--anahtar,pointer)}
+.tahta .bilgi .iyi .gonder{margin-left:auto;color:#1b1035}
+.kadran .ortam{display:flex;align-items:center;gap:6px;margin-top:10px;position:relative;font:400 16px/1 Jersey,monospace;letter-spacing:.08em;color:var(--murekkep);transition:opacity .5s}
+.kadran .ortam small{font:inherit;opacity:.7;margin-right:4px}
+.kadran .ortam a{border:2px solid var(--murekkep);padding:5px 8px 3px;cursor:var(--anahtar,pointer)}
+.kadran .ortam a:hover{background:rgba(27,16,53,.12)}
+.kadran .ortam a.acik{background:var(--murekkep);color:#fff}
+html.odak .kadran .ortam{opacity:0;pointer-events:none}
+html.odak.uyan .kadran .ortam{opacity:1;pointer-events:auto}
+.oyun.akil .kareler{flex:1;min-height:0;aspect-ratio:1;align-self:center;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px;margin:10px 0}
+.yuzey .kareler a{background:#13143b;border:3px solid #8ff3ff;cursor:var(--anahtar,pointer);transition:background .12s,border-color .12s,box-shadow .12s}
+.yuzey .kareler a:hover{background:#1c1e55}
+.yuzey .kareler a.yan{background:#FBFF0A;border-color:#FBFF0A;box-shadow:0 0 22px rgba(251,255,10,.65)}
+.yuzey .kareler a.kotu{background:#ff4b45;border-color:#ff4b45}
+.yuzey .kareler a.dogruydu{background:rgba(61,220,111,.4);border-color:#3ddc6f}
+.oyun.akil .renkler[hidden]{display:none}
+@media (max-width:760px),(max-width:1100px) and (orientation:portrait){.oyun.akil .kareler{flex:none;width:min(74vw,300px)}.tahta .bilgi .iyi{flex-wrap:wrap}.tahta .bilgi .iyi .gonder{margin-left:0}.bildirim{bottom:96px}}
+[data-gece] .sabit .sahne:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:rgba(5,8,34,.46)}
+[data-gece] .ampuller{opacity:.3}
