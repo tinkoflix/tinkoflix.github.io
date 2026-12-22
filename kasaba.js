@@ -141,8 +141,8 @@
   const chip = html(GZ.hud, `<button class="defter" data-defter aria-label="Defter: bulunan sayfalar"><i></i><b></b></button>`); GZ.hud.insertBefore(chip, GZ.hud.querySelector("[data-gezcik]"));
   const chipYaz = () => { chip.lastChild.textContent = bulunan.length + "/7"; }; chipYaz();
   const noktalar = (yeni) => `<div class="sk-nokta">${SAYFA.map((s, i) => `<i class="${i === yeni ? "yeni" : bulunan.includes(i) ? "var" : ""}"></i>`).join("")}</div>`;
-  let onceA = null;
-  function kartAc(icerik) { if (kart.hidden) onceA = [GZ.kilitA, GZ.kilitTik]; GZ.kilitTik = null; kagit.innerHTML = icerik; kagit.style.animation = "none"; void kagit.offsetWidth; kagit.style.animation = ""; kart.hidden = false; GZ.dur = true; GZ.kilitA = kartKapat; GZ.esc = () => { if (kart.hidden) return false; kartKapat(); return true; }; }
+  let onceA = null, kartT = 0;   // kartT: A düğmesine dokunuşun ardından gelen tıklama, yeni açılan kartın zeminine düşüp onu kapatmasın
+  function kartAc(icerik) { kartT = performance.now(); if (kart.hidden) onceA = [GZ.kilitA, GZ.kilitTik]; GZ.kilitTik = null; kagit.innerHTML = icerik; kagit.style.animation = "none"; void kagit.offsetWidth; kagit.style.animation = ""; kart.hidden = false; GZ.dur = true; GZ.kilitA = kartKapat; GZ.esc = () => { if (kart.hidden) return false; kartKapat(); return true; }; }
   function kartKapat() {
     if (kart.hidden) return; kart.hidden = true; GZ.dur = false; GZ.kilitA = onceA ? onceA[0] : null; GZ.kilitTik = onceA ? onceA[1] : null; ses("tik");
     if (bulunan.length === 7 && !GOR.tamam) { gor("tamam"); try { dispatchEvent(new Event("tinko-gizli")); } catch (e) {} ses("dogru");
@@ -156,7 +156,7 @@
     kartAc(`<small>DEFTER · ${bulunan.length} / 7 SAYFA</small><ol>${SAYFA.map((s, i) => bulunan.includes(i) ? "<li></li>" : `<li class="yok"></li>`).join("")}</ol><button data-sk>Kapat</button>`);
     kagit.querySelectorAll("li").forEach((li, i) => (li.textContent = bulunan.includes(i) ? SAYFA[i][2] : SAYFA[i][3]));
   }
-  kart.addEventListener("click", (e) => { if (e.target.closest("[data-skd]")) { kart.hidden = true; GZ.dur = false; GZ.kilitA = null; return GZ.gir("dukkan"); } if (e.target === kart || e.target.closest("[data-sk]")) kartKapat(); });
+  kart.addEventListener("click", (e) => { if (e.target.closest("[data-skd]")) { kart.hidden = true; GZ.dur = false; GZ.kilitA = null; return GZ.gir("dukkan"); } if (e.target === kart && performance.now() - kartT < 500) return; if (e.target === kart || e.target.closest("[data-sk]")) kartKapat(); });
   chip.addEventListener("click", () => { if (kart.hidden) defterAc(); });
   GUN.push((dt) => {
     for (let i = 0; i < 7; i++) if (cikis[i] > 0) cikis[i] = Math.max(0, cikis[i] - dt * 2.2);

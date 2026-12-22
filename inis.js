@@ -563,7 +563,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     }
   }
   const tinkoTam = (c, x, y, yon, kare) => { tinkoCiz(c, x, y, yon, kare); aksCiz(c, x, y, yon, kare, AKS); };
-  let aksEl = null, aksOnce = null;
+  let aksEl = null, aksOnce = null, aksT = 0;
   const aksOn = () => document.querySelectorAll("canvas[data-akson]").forEach((cv) => { const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height); [...cv.dataset.akson].forEach((yn, i) => tinkoTam(c, 14 + i * 22, cv.height - 2, +yn, 0)); });
   const aksKapat = () => { if (!aksEl || aksEl.hidden) return; aksEl.hidden = true; if (aksOnce) { GZ.dur = aksOnce[0]; GZ.kilitA = aksOnce[1]; GZ.esc = aksOnce[2]; aksOnce = null; } ses("tik"); };
   const aksDoldur = () => {
@@ -571,9 +571,9 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     aksEl.firstChild.innerHTML = `<small>TİNKO'YU GİYDİR</small><canvas class="aks-on" data-akson="023" width="72" height="28"></canvas><div class="aks-sec">${AKSL.map((a) => { const ac = aksAcik(a), t = ac && AKS[a[0]]; return `<button data-aks="${a[0]}"${ac ? "" : " disabled"}${t ? ' class="tak"' : ""} aria-pressed="${!!t}"><b>${a[1]}</b><i>${ac ? (t ? "TAKILI" : "TAK") : a[3]}</i></button>`; }).join("")}</div><em>Yağmurlu günlerde şemsiye kendiliğinden açılır.</em><button data-sk>Tamam</button>`; aksOn(); };
   function aksAc() {
     if (!aksEl) { aksEl = html(document.body, `<div class="sayfa-kart aks-kart" hidden><div class="sk-kagit" role="dialog" aria-label="Tinko'yu giydir"></div></div>`);
-      aksEl.addEventListener("click", (e) => { const b = e.target.closest("[data-aks]"); if (b) { if (b.disabled) return; const ad = b.dataset.aks; if (AKS[ad]) delete AKS[ad]; else AKS[ad] = 1; try { localStorage.setItem("tinko-aks", JSON.stringify(AKS)); } catch (er) {} ses("sec"); aksDoldur(); return; } if (e.target === aksEl || e.target.closest("[data-sk]")) aksKapat(); }); }
+      aksEl.addEventListener("click", (e) => { const b = e.target.closest("[data-aks]"); if (b) { if (b.disabled) return; const ad = b.dataset.aks; if (AKS[ad]) delete AKS[ad]; else AKS[ad] = 1; try { localStorage.setItem("tinko-aks", JSON.stringify(AKS)); } catch (er) {} ses("sec"); aksDoldur(); return; } if (e.target === aksEl && performance.now() - aksT < 500) return; if (e.target === aksEl || e.target.closest("[data-sk]")) aksKapat(); }); }
     if (aksEl.hidden) aksOnce = [GZ.dur, GZ.kilitA, GZ.esc]; GZ.dur = true; GZ.kilitA = aksKapat; GZ.esc = () => { if (aksEl.hidden) return false; aksKapat(); return true; };
-    aksDoldur(); aksEl.hidden = false;
+    aksDoldur(); aksEl.hidden = false; aksT = performance.now();   // A'ya dokunuşun ardından gelen tıklama kartı kapatmasın
   }
   setTimeout(() => { AKSL.forEach((a) => { if (!aksAcik(a)) delete AKS[a[0]]; }); aksOn(); const b = document.querySelector("[data-aksac]"); if (b) b.onclick = aksAc; }, 0);
 
