@@ -40,6 +40,12 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   function sesHazir() { if (!sesAcik) return null; try { if (!sc) { sc = new (window.AudioContext || window.webkitAudioContext)(); const n = sc.sampleRate * .6, b = sc.createBuffer(1, n, sc.sampleRate), v = b.getChannelData(0); for (let i = 0; i < n; i++) v[i] = Math.random() * 2 - 1; gurultu = b; } if (sc.state === "suspended") sc.resume(); return sc; } catch (e) { return null; } }
   function nota(f0, f1, sure, tip, guc, gec = 0) { const c = sesHazir(); if (!c) return; const t = c.currentTime + gec, o = c.createOscillator(), g = c.createGain(); o.type = tip; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + sure);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + sure); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + sure + .02); }
+  let ugK = null;   // yağmurlu günün uğultusu: uzun, döngülü gürültü (kasaba.js açıp kapatır; ses kapalıysa çalmaz)
+  function ugultu(ac) { try {
+    if (!ac || !sesAcik) { if (ugK) { const u = ugK; ugK = null; u[1].gain.setTargetAtTime(.0001, sc.currentTime, .2); setTimeout(() => { try { u[0].stop(); } catch (e) {} }, 1100); } return; }
+    if (ugK) return; const c = sesHazir(); if (!c) return; const n = Math.floor(c.sampleRate * 3.1), b = c.createBuffer(1, n, c.sampleRate), v = b.getChannelData(0); for (let i = 0; i < n; i++) v[i] = Math.random() * 2 - 1;
+    const k = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); k.buffer = b; k.loop = true; f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = .35; g.gain.value = .0001; g.gain.setTargetAtTime(.07, c.currentTime, .9); k.connect(f); f.connect(g); g.connect(c.destination); k.start(); ugK = [k, g];
+  } catch (e) {} }
   function hisirti(f0, f1, sure, guc) { const c = sesHazir(); if (!c) return; const t = c.currentTime, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = gurultu; fl.type = "bandpass"; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + sure);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + sure * .35); g.gain.exponentialRampToValueAtTime(.0001, t + sure); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); s.stop(t + sure + .02); }
   const SES = {
@@ -67,6 +73,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   ];
   // Sinema = Vizyon: perdede bu haftanın videosu, yanında sıradaki video ve geri sayımı. Güncelleme: node konsept_inis/vizyon_guncelle.cjs "Sıradaki ad" "2026-12-30T17:00"
   const VIZYON = {"simdi":["8oU55kHouDU","Matematik Sınavına Nasıl Çalışılır?"],"sirada":["Sınav Rehberi 2: Türkçe","2026-12-23T17:00:00+03:00"],"onceki":[["Qno6w5IH5fM","Yağmur Dinene Kadar Benimle Ders Çalış"],["eKvEsaFwOKY","8 Ders Çalışma Yöntemini Sıraladım: Hangisi En VERİMLİ?"],["Oc3MqZvAu6U","Kar Yağarken Benimle Ders Çalış"]]};
+  let VZ = VIZYON.simdi;   // kasabadaki afiş panosu da bunu gösterir (GZ.vizyon)
   // sıradaki videolar (içerik takviminden; geçen satır kendiliğinden düşer) ve özel gün notları [ilk gün, son gün, not]
   const PROGRAM = [["Sınav Rehberi 2: Türkçe","2026-12-23T17:00:00+03:00"],["Sınav Rehberi 3: Fen","2026-12-30T17:00:00+03:00"],["Sınav Rehberi 4: İngilizce","2027-01-02T17:00:00+03:00"],["Sınav Rehberi 5: Edebiyat","2027-01-06T17:00:00+03:00"]];
   const GUNLER = [["2026-12-31","2026-12-31","Yılın son günü. Bugün ders yok, vicdan azabı da yok."],["2027-01-01","2027-01-01","İyi yıllar. Plan yarın da yapılır, bugün dinlen."],["2027-01-04","2027-01-15","Yazılı haftaları başladı. Kontrol listesi Kütüphane'de duruyor."],["2027-01-22","2027-01-22","Bugün karne günü. Notun ne olursa olsun tatili hak ettin."],["2027-01-23","2027-02-05","Yarıyıl tatili. Kasaba açık, acele eden yok."],["2027-02-08","2027-02-08","İkinci dönem bugün başlıyor. İlk hafta yalnızca düzenini kur."],["2027-03-05","2027-03-05","LGS'ye 100 gün var. Yüz gün uzun süre; bugün tek konu yeter."],["2027-03-11","2027-03-11","YKS'ye 100 gün var. Bugün bayram; saymaya yarın başlarsın."],["2027-03-09","2027-03-10","İyi bayramlar. Kitaplar üç gün bekler."],["2027-04-23","2027-04-23","23 Nisan kutlu olsun. Kasabada bugün tatil havası var."],["2027-05-16","2027-05-19","İyi bayramlar. Bir gün dinlenmek kimseye sınav kaybettirmedi."],["2027-06-12","2027-06-12","Yarın LGS. Bu akşam yeni konu açma, erken yat."],["2027-06-13","2027-06-13","Bugün LGS. Kolay gelsin; bildiğini yap, yeter."],["2027-06-18","2027-06-18","Yarın TYT. Çantanı bu akşam hazırla, erken yat."],["2027-06-19","2027-06-20","YKS hafta sonu. Kolay gelsin; bildiğini yap, yeter."],["2027-06-25","2027-06-25","Karne günü. Yaz başladı, kasaba yerinde duruyor."]];
@@ -78,9 +85,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   // ---------- yüzey içerikleri ----------
   const sira = (n) => `<span class="sira"><i></i>BİNA 0${n} / 06</span>`;
   let INDI = []; try { INDI = JSON.parse(localStorage.getItem("tinko-indi") || "[]") || []; } catch (e) {}   // indirilen kartlar (yalnız bu cihazda)
-  const HEDIYE = [["masa", "Gece masası", 1], ["cati", "Çatı", 1], ["kitap", "Kitap kulesi", 1], ["odak", "Odak modu", 1], ["iskele", "İskele", 1], ["kasaba", "Kasaba gecesi", 2]];   // Dükkan: ücretsiz duvar kâğıtları (hediye_kaynak/kanal_dili, ChatGPT afiş dili); 0 = henüz yok
+  const HEDIYE = [["masa", "Gece masası", 1], ["cati", "Çatı", 1], ["kitap", "Kitap kulesi", 1], ["odak", "Odak modu", 1], ["iskele", "İskele", 1], ["kasaba", "Kasaba gecesi", 2, "sayfa"], ["pp_gece", "Depoda Gece", 2, "depo", 1], ["pp_tinko", "Çatıda Tinko", 2, "parkur", 1]];   // Dükkan: ücretsiz duvar kâğıtları (hediye_kaynak/kanal_dili, ChatGPT afiş dili); 0 = henüz yok, 2 = gizli ödül (4. alan koşul, 5. alan 1 ise kare profil resmi: odul_yap.cjs)
   const sayfaTamam = () => { try { return (JSON.parse(localStorage.getItem("tinko-sayfa") || "[]") || []).length >= 7; } catch (e) { return false; } };
-  const hdKart = (h, i) => h[2] === 2 && !sayfaTamam() ? `<div class="hd yolda2 gizli" data-gizli="${i}" style="--n:${i + 2}"><span class="hg"><i>?</i></span><b>Gizli</b><small>7 KAYIP SAYFA</small></div>` : h[2] ? `<div class="hd${h[2] === 2 ? " odul" : ""}" style="--n:${i + 2}"><a class="hg" data-hg="${h[0]}" aria-label="${h[1]}: indir"><img alt="" draggable="false"><i>↓ İNDİR</i></a><b>${h[1]}</b><small></small></div>` : `<div class="hd yolda2" style="--n:${i + 2}"><span class="hg"><i>?</i></span><b>${h[1]}</b><small>YAKINDA</small></div>`;
+  const oyunKayit = (ad) => { try { return JSON.parse(localStorage.getItem("tinko-oyun-" + ad)) || {}; } catch (e) { return {}; } };
+  const ODUL = { sayfa: ["7 KAYIP SAYFA", sayfaTamam], depo: ["SANDIK DEPOSU", () => oyunKayit("depo").n >= 8], parkur: ["İSKELE PARKURU", () => { const b = oyunKayit("parkur").bitti; return Array.isArray(b) && b.length >= 3 && b.every(Boolean); }] };   // gizli hediyeler: koşul sağlanınca rafta açılır
+  const hdKart = (h, i) => h[2] === 2 && !ODUL[h[3]][1]() ? `<div class="hd yolda2 gizli${h[4] ? " kare" : ""}" data-gizli="${i}" style="--n:${i + 2}"><span class="hg"><i>?</i></span><b>Gizli</b><small>${ODUL[h[3]][0]}</small></div>` : h[2] ? `<div class="hd${h[2] === 2 ? " odul" : ""}${h[4] ? " kare" : ""}" style="--n:${i + 2}"><a class="hg" data-hg="${h[0]}"${h[4] ? " data-kare" : ""} aria-label="${h[1]}: indir"><img alt="" draggable="false"><i>↓ İNDİR</i></a><b>${h[1]}</b><small></small></div>` : `<div class="hd yolda2" style="--n:${i + 2}"><span class="hg"><i>?</i></span><b>${h[1]}</b><small>YAKINDA</small></div>`;
   const ICERIK = {
     kutuphane: () => { const acik = KART.filter((k) => k[3] && k[3] <= BUGUN), ana = acik[acik.length - 1], gun = (g) => new Date(g + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long" }).toLocaleUpperCase("tr");
       return `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(1)}<h2>Kütüphane</h2><p class="tanim">Videolarda anlattıklarımın tek sayfalık hali. İndir, yazdır, arkadaşına at.</p></div><div class="notk">Hepsi ücretsiz.<br>Üye olmak yok.</div></div>
@@ -105,8 +114,8 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       <div class="sagfilm" style="--n:3"><div class="vz-sirada"><small>SIRADAKİ FİLM</small><b data-vz="ad"></b><span data-vz="gun"></span><em data-vz="kalan"></em></div>
       <small class="vz-bas">KAÇIRDIYSAN</small><div class="vz-onceki">${VIZYON.onceki.map((v) => `<a ${yt(v[0])}><img alt="" draggable="false" data-src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg"><b>${v[1]}</b></a>`).join("")}</div>
       <a class="tumu2" href="https://www.youtube.com/@tinkobey/videos" target="_blank" rel="noopener">Tümü YouTube'da ▸</a></div></div></div>`,
-    dukkan: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(6)}<h2>Dükkan</h2><p class="tanim">Önce hediyeler: duvar kâğıtları ücretsiz. Ajanda ve kart setleri hazırlanıyor, açılınca videoda söyleyeceğim. <a class="gonder" data-gonder role="button" tabindex="0">↗ Arkadaşına gönder</a></p></div><div class="hsec"><a data-hs="tel">TELEFON</a><a data-hs="pc">BİLGİSAYAR · TABLET</a></div></div>
-      <div class="raf" data-hs="pc">${HEDIYE.map(hdKart).join("")}</div></div>`,
+    dukkan: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(6)}<h2>Dükkan</h2><p class="tanim">Önce hediyeler: duvar kâğıtları ücretsiz. Üçü gizli, kasabada oynayınca açılır. Ajanda ve kart setleri hazırlanıyor, açılınca videoda söyleyeceğim. <a class="gonder" data-gonder role="button" tabindex="0">↗ Arkadaşına gönder</a></p></div><div class="hsec"><a data-hs="tel">TELEFON</a><a data-hs="pc">BİLGİSAYAR · TABLET</a></div></div>
+      <div class="raf" data-hs="pc">${HEDIYE.map(hdKart).join("")}<div class="hd kare giy" style="--n:10"><button class="hg" data-aksac aria-label="Tinko'yu giydir"><canvas data-akson="0" width="28" height="28"></canvas></button><b>Tinko'yu giydir</b><small>3 AKSESUAR</small></div></div></div>`,
   };
   const SINIF = { kutuphane: "", atolye: "tahta", kule: "kadran", arcade: "ekran2", sinema: "perde2", dukkan: "" };
 
@@ -189,7 +198,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (location.protocol !== "file:" && window.fetch) fetch("veri/vizyon.json?g=" + new Date().toISOString().slice(0, 10)).then((r) => r.ok ? r.json() : null).then((v) => {
       if (!v || !kimlik(v.simdi) || !Array.isArray(v.onceki) || !v.onceki.every(kimlik)) return;
       if (sonV) sonV.href = "https://youtu.be/" + v.simdi[0];
-      hafta = v.simdi; if (gs === "hafta") perde(hafta, "hafta");
+      hafta = v.simdi; VZ = v.simdi; if (gs === "hafta") perde(hafta, "hafta");
       yz.querySelectorAll(".vz-onceki a").forEach((e, i) => { const o = v.onceki[i]; if (!o) return; e.href = "https://youtu.be/" + o[0]; e.querySelector("b").textContent = o[1]; resim(e.querySelector("img"), "https://i.ytimg.com/vi/" + o[0] + "/mqdefault.jpg"); });
     }).catch(() => {});
   })();
@@ -287,12 +296,12 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   (function () {
     const D = kat("dukkan"), yz = D.yz, raf = yz.querySelector(".raf");
     const kur = (t) => { raf.dataset.hs = t; yz.querySelectorAll(".hsec a").forEach((a) => a.classList.toggle("acik", a.dataset.hs === t));
-      raf.querySelectorAll("[data-hg]").forEach((a) => { const ad = a.dataset.hg, im = a.firstChild, u = "hediye/k_" + ad + "_" + t + ".jpg"; a.href = "hediye/" + ad + "_" + t + ".jpg"; a.setAttribute("download", "tinko_" + ad + "_" + (t === "tel" ? "telefon" : "bilgisayar") + ".jpg"); if (D.yuklu) im.src = u; else im.dataset.src = u; a.parentNode.querySelector("small").textContent = t === "tel" ? "1440 × 2560" : "2560 × 1440"; }); };
+      raf.querySelectorAll("[data-hg]").forEach((a) => { const ad = a.dataset.hg, im = a.firstChild, kare = a.hasAttribute("data-kare"), u = kare ? "hediye/k_" + ad + ".jpg" : "hediye/k_" + ad + "_" + t + ".jpg"; a.href = kare ? "hediye/" + ad + ".png" : "hediye/" + ad + "_" + t + ".jpg"; a.setAttribute("download", kare ? "tinko_" + ad + ".png" : "tinko_" + ad + "_" + (t === "tel" ? "telefon" : "bilgisayar") + ".jpg"); if (D.yuklu) im.src = u; else im.dataset.src = u; a.parentNode.querySelector("small").textContent = kare ? "PROFİL RESMİ ↓" : t === "tel" ? "1440 × 2560" : "2560 × 1440"; }); };
     yz.querySelector(".hsec").onclick = (e) => { const a = e.target.closest("[data-hs]"); if (a) kur(a.dataset.hs); };
     raf.addEventListener("click", (e) => { if (e.target.closest("[data-hg]")) soyle("dukkan", "güle güle kullan"); });
     yz.querySelector("[data-gonder]").onclick = () => paylas("Tinko duvar kâğıtları", "Tinko'nun ücretsiz duvar kâğıtları:", "dukkan");
     kur(innerWidth <= 760 ? "tel" : "pc");
-    addEventListener("tinko-gizli", () => { const g = raf.querySelector("[data-gizli]"); if (!g) return; const i = +g.dataset.gizli; g.outerHTML = hdKart(HEDIYE[i], i); kur(raf.dataset.hs); });
+    addEventListener("tinko-gizli", () => { raf.querySelectorAll("[data-gizli]").forEach((g) => { const i = +g.dataset.gizli; if (ODUL[HEDIYE[i][3]][1]()) g.outerHTML = hdKart(HEDIYE[i], i); }); kur(raf.dataset.hs); });
   })();
 
   // ---------- Ofis: markalar için küçük pano (ayrı sayfa değil) ----------
@@ -301,7 +310,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     <div class="rakamlar"><div><b>110 B+</b><span>YouTube abonesi</span></div><div><b>2,9 M</b><span>aylık görüntüleme</span></div><div><b>763 B</b><span>aylık tekil izleyici</span></div><div><b>%93</b><span>Türkiye'den izlenme</span></div></div><p class="kaynak">YouTube Studio, 3–30 Kasım 2026. Kitle: 10–18 yaş.</p>
     <div class="formatlar"><div><small>UZUN VİDEO</small><b>Video içi tanıtım</b><p>Tinko'nun anlattığı 45–90 sn'lik bölüm.</p></div><div><small>SHORTS</small><b>Kısa video</b><p>Ürünü bir öğrenci sahnesine yerleştiren tek fikir.</p></div><div><small>INSTAGRAM</small><b>Gönderi ve hikâye</b><p>@tinkoflix'te karusel ya da hikâye.</p></div></div>
     <div class="adim3"><div><b>1</b><p>Marka, ürün ve aklınızdaki fikri yazın.</p></div><div><b>2</b><p>Kapsamı birlikte netleştiririz, tek paket teklif gelir.</p></div><div><b>3</b><p>Metin onayınızdan geçer, sonra video yayınlanır.</p></div></div>
-    <div class="ofis-alt"><p>Rakamların ve örneklerin tamamı media kit'te.</p><a class="dg" href="belge/Tinko_Media_Kit.pdf" target="_blank" rel="noopener">↓ MEDIA KIT (PDF)</a><a class="dg r" style="--r:#F21817" href="mailto:tinkoflix@gmail.com?subject=%C4%B0%C5%9F%20birli%C4%9Fi">✉ tinkoflix@gmail.com</a></div>
+    <div class="ofis-alt"><p>Ayrıntılı rakamlar ve örnekler için yazmanız yeterli.</p><a class="dg r" style="--r:#F21817" href="mailto:tinkoflix@gmail.com?subject=%C4%B0%C5%9F%20birli%C4%9Fi">✉ tinkoflix@gmail.com</a></div>
     <p class="dip">© 2026 Tinko · Çerez yok, takip yok.</p></div></div>`);
   const ILET = [["youtube", "YouTube", "@tinkobey", "https://www.youtube.com/@tinkobey"], ["instagram", "Instagram", "@tinkoflix", "https://www.instagram.com/tinkoflix/"], ["tiktok", "TikTok", "@tinkobey", "https://www.tiktok.com/@tinkobey"], ["quest", "Tinko Quest", "İNGİLİZCE KANAL", "https://www.youtube.com/@tinkoquest"], ["katil", "Katıl", "KANALA DESTEK", "https://www.youtube.com/@tinkobey/join"], ["posta", "E-posta", "SORU · ÖNERİ", "mailto:tinkoflix@gmail.com?subject=Merhaba%20Tinko"]];
   const ilet = html(document.body, `<div class="ofis ilet" hidden><div class="ofis-kutu ilet-kutu" role="dialog" aria-label="İletişim"><button class="kapat" aria-label="Kapat">×</button><small class="etiket"><i></i>İLAN PANOSU</small><h2>Tinko'yu bul</h2><p class="tanim">Videolar, kısa notlar, soru sormak için. İş birliği ayrı kapıda: <a data-git="ofis" href="#ofis">Ofis</a>.</p><div class="ilet-izgara">${ILET.map((k) => `<a class="ilk" href="${k[3]}"${k[3].startsWith("mailto") ? "" : ' target="_blank" rel="noopener"'}><img alt="" width="16" height="16" src="gorsel/simge/${k[0]}.png"><b>${k[1]}</b><u>${k[2]}</u></a>`).join("")}</div></div></div>`);
@@ -438,7 +447,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     <div class="ayar-satir"><div><b>Görünüm</b><span data-cihaz></span></div><div class="ayar-oto">Otomatik</div></div>
     <p class="ayar-alt">Seçimlerin yalnız bu cihazda saklanır.</p></div></div>`);
   function ayarUygula(kaydet) {
-    sesAcik = !!AYAR.ses; azHareket = !!AYAR.az; document.documentElement.classList.toggle("az", azHareket); kollu = dokunmatik && !!AYAR.kol; document.documentElement.classList.toggle("kollu", kollu);
+    sesAcik = !!AYAR.ses; if (!sesAcik) ugultu(false); azHareket = !!AYAR.az; document.documentElement.classList.toggle("az", azHareket); kollu = dokunmatik && !!AYAR.kol; document.documentElement.classList.toggle("kollu", kollu);
     const sd = $("sesDugme"); if (sd) { sd.classList.toggle("kapali", !sesAcik); sd.setAttribute("aria-pressed", sesAcik); }
     ayar.querySelectorAll("[data-ayar] button").forEach((b) => { const s = +b.dataset.v === AYAR[b.parentNode.dataset.ayar]; b.classList.toggle("secili", s); b.setAttribute("aria-pressed", s); });
     if (kaydet) try { localStorage.setItem("tinko-ayar", JSON.stringify(AYAR)); } catch (e) {}
@@ -527,6 +536,47 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     else if (yon === 2) { dk(c, X + 10, Y + 5 + z, 2, 2, K); dk(c, X + 10, Y + 4 + z, 3, 1, K); dk(c, X + 9, Y + 8 + z, 3, 1, K); }
   }
 
+  // ---------- aksesuarlar: Tinko'nun üstüne çizilir; yüz, renk ve oran aynı kalır. Dükkan'daki karttan ve kasabadaki askılıktan seçilir ----------
+  const AKS = (() => { try { const k = JSON.parse(localStorage.getItem("tinko-aks")); return k && typeof k === "object" ? k : {}; } catch (e) { return {}; } })();
+  const AKSL = [["atki", "Atkı", null, ""], ["kulaklik", "Kulaklık", () => (oyunKayit("balik").tur || []).length >= 5, "Oltayla 5 tür balık tut"], ["canta", "Sırt çantası", () => INDI.length > 0, "Kütüphane'den bir kart indir"]];
+  const aksAcik = (a) => !a[2] || !!a[2]();
+  function aksCiz(c, x, y, yon, kare, a) {
+    if (!a || !(a.atki || a.kulaklik || a.canta)) return;
+    const X = Math.round(x) - 8, Y = Math.round(y) - 23 + (kare ? -1 : 0), K = "#1d1416", yan = yon === 1 || yon === 2, sg = yon === 2, SR = "#FBFF0A", SG = "#d6c800", MV = "#3B82F6", MR = "#8B5CF6";
+    const r = (dx, dy, w, h, rk) => dk(c, sg ? X + 16 - dx - w : X + dx, Y + dy, w, h, rk);   // yan görünüş sola bakana göre yazılır, sağa bakarken aynalanır
+    if (a.canta) {
+      if (yon === 0) { dk(c, X + 4, Y + 11, 1, 5, MV); dk(c, X + 11, Y + 11, 1, 5, MV); }
+      else if (yon === 3) { dk(c, X + 4, Y + 11, 8, 8, K); dk(c, X + 5, Y + 12, 6, 6, MV); dk(c, X + 5, Y + 12, 6, 1, "#7fb0ff"); dk(c, X + 5, Y + 14, 6, 1, K); dk(c, X + 6, Y + 15, 4, 2, "#2456b8"); }
+      else { r(11, 11, 5, 8, K); r(12, 12, 3, 6, MV); r(12, 12, 3, 1, "#7fb0ff"); r(12, 15, 3, 1, "#2456b8"); }
+    }
+    if (a.atki) {
+      dk(c, X + 3, Y + 11, 10, 2, SR); dk(c, X + 3, Y + 12, 10, 1, SG);
+      if (yon === 0) { dk(c, X + 3, Y + 13, 4, 5, K); dk(c, X + 4, Y + 13, 2, 4, SR); dk(c, X + 4, Y + 15, 2, 1, SG); }
+      else if (yon === 3) { dk(c, X + 9, Y + 13, 4, 5, K); dk(c, X + 10, Y + 13, 2, 4, SR); dk(c, X + 10, Y + 15, 2, 1, SG); }
+      else if (kare) { const f = kare === 2 ? 1 : 0; r(12, 10 + f, 5, 4, K); r(12, 11 + f, 4, 2, SR); r(15, 11 + f, 1, 2, SG); }   // yürürken ucu arkada uçuşur
+      else { r(10, 13, 4, 5, K); r(11, 13, 2, 4, SR); r(11, 15, 2, 1, SG); }
+    }
+    if (a.kulaklik) {
+      if (!yan) { dk(c, X + 4, Y - 1, 8, 1, K); dk(c, X + 4, Y, 8, 1, MR); dk(c, X + 3, Y + 1, 1, 1, MR); dk(c, X + 12, Y + 1, 1, 1, MR); dk(c, X + 2, Y + 2, 1, 1, MR); dk(c, X + 13, Y + 2, 1, 1, MR);
+        dk(c, X, Y + 3, 3, 6, K); dk(c, X + 1, Y + 4, 2, 4, MR); dk(c, X + 13, Y + 3, 3, 6, K); dk(c, X + 13, Y + 4, 2, 4, MR); dk(c, X + 1, Y + 5, 1, 1, "#c4b0ff"); dk(c, X + 14, Y + 5, 1, 1, "#c4b0ff"); }
+      else { r(10, -1, 2, 1, K); r(10, 0, 2, 3, MR); r(9, 3, 4, 6, K); r(10, 4, 2, 4, MR); r(10, 5, 1, 2, "#c4b0ff"); }   // kulaklık başın arka yarısında durur, yüzü kapatmaz
+    }
+  }
+  const tinkoTam = (c, x, y, yon, kare) => { tinkoCiz(c, x, y, yon, kare); aksCiz(c, x, y, yon, kare, AKS); };
+  let aksEl = null, aksOnce = null;
+  const aksOn = () => document.querySelectorAll("canvas[data-akson]").forEach((cv) => { const c = cv.getContext("2d"); c.clearRect(0, 0, cv.width, cv.height); [...cv.dataset.akson].forEach((yn, i) => tinkoTam(c, 14 + i * 22, cv.height - 2, +yn, 0)); });
+  const aksKapat = () => { if (!aksEl || aksEl.hidden) return; aksEl.hidden = true; if (aksOnce) { GZ.dur = aksOnce[0]; GZ.kilitA = aksOnce[1]; GZ.esc = aksOnce[2]; aksOnce = null; } ses("tik"); };
+  const aksDoldur = () => {
+    AKSL.forEach((a) => { if (!aksAcik(a)) delete AKS[a[0]]; });
+    aksEl.firstChild.innerHTML = `<small>TİNKO'YU GİYDİR</small><canvas class="aks-on" data-akson="023" width="72" height="28"></canvas><div class="aks-sec">${AKSL.map((a) => { const ac = aksAcik(a), t = ac && AKS[a[0]]; return `<button data-aks="${a[0]}"${ac ? "" : " disabled"}${t ? ' class="tak"' : ""} aria-pressed="${!!t}"><b>${a[1]}</b><i>${ac ? (t ? "TAKILI" : "TAK") : a[3]}</i></button>`; }).join("")}</div><em>Yağmurlu günlerde şemsiye kendiliğinden açılır.</em><button data-sk>Tamam</button>`; aksOn(); };
+  function aksAc() {
+    if (!aksEl) { aksEl = html(document.body, `<div class="sayfa-kart aks-kart" hidden><div class="sk-kagit" role="dialog" aria-label="Tinko'yu giydir"></div></div>`);
+      aksEl.addEventListener("click", (e) => { const b = e.target.closest("[data-aks]"); if (b) { if (b.disabled) return; const ad = b.dataset.aks; if (AKS[ad]) delete AKS[ad]; else AKS[ad] = 1; try { localStorage.setItem("tinko-aks", JSON.stringify(AKS)); } catch (er) {} ses("sec"); aksDoldur(); return; } if (e.target === aksEl || e.target.closest("[data-sk]")) aksKapat(); }); }
+    if (aksEl.hidden) aksOnce = [GZ.dur, GZ.kilitA, GZ.esc]; GZ.dur = true; GZ.kilitA = aksKapat; GZ.esc = () => { if (aksEl.hidden) return false; aksKapat(); return true; };
+    aksDoldur(); aksEl.hidden = false;
+  }
+  setTimeout(() => { AKSL.forEach((a) => { if (!aksAcik(a)) delete AKS[a[0]]; }); aksOn(); const b = document.querySelector("[data-aksac]"); if (b) b.onclick = aksAc; }, 0);
+
   const BAS = [398, 352], P = { x: BAS[0], y: BAS[1], yuru: false, faz: 0, yon: 0 }, tus = {}, hataGoster = /[?&]hata=1/.test(location.search);
   const kaba = matchMedia("(pointer:coarse)").matches;
   let gezi = false, hedefYol = null, sonraGir = null, yakin = null, yakinN = null, sonraN = null, takili = 0, geziZ = 0, sonAdim = 0, olcek = 4, gW = 0, gH = 0, kx = 0, ky = 0;
@@ -571,7 +621,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const G = { x: 432, y: 374, takip: false, yuru: false, yon: -1, faz: 0 }, BACA = [[245, 46], [353, 46], [481, 68]], iskeleNot = html(document.body, `<p class="iskele-not">Buraya kadar yürüdüysen, mola hak ettin.</p>`);
   // kancalar: kasaba.js (ilk "OYNA"da yüklenir) nesneleri, sayfaları, Gece'yi ve mini oyunları buraya takar
   const NESNE = [], GZ = { P, G, tus, kolV, padV, NESNE, CIZ: [], UST: [], GUN: [], lamba: LAMBA.map(() => 0), kilit: false, kilitA: null, kilitTik: null, dur: false, oyun: null, oyunKapat: null, ozelCiz: null, odak: null, esc: null, olay: () => {},
-    HW, HH, LAMBA, BANK, KAPI2, BAS, dk, ses, nota, hisirti, bildir, html, tinkoCiz, tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, sabit, hud: gezHud, kolEl: kol, kaba, git,
+    HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), vizyon: () => VZ, pUst: null, tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, sabit, hud: gezHud, kolEl: kol, kaba, git,
     kediCiz: (c, x, y, T, yon, yuru) => { const e = [G.yon, G.yuru, G.faz, G.uyanik]; G.yon = yon || 1; G.yuru = !!yuru; G.faz = T * 10; G.uyanik = true; kediCiz(c, x, y, T); G.yon = e[0]; G.yuru = e[1]; G.faz = e[2]; G.uyanik = e[3]; },
     iletAc: (a) => iletAc(a), gir: (k) => geziGir(k), cik: () => geziCik(), kollu: () => kollu, az: () => azHareket, gezi: () => gezi, kapi: () => yakin, yakin: () => yakin || yakinN, kam: () => [kx, ky, gW, gH, olcek], vp: () => [vw, vh],
     engel: (r) => { ENG.push(r); izgaraKur(); },
@@ -652,7 +702,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       let en = null; for (const b in KAPI2) if (Math.abs(P.x - KAPI2[b][0]) < 13 && P.y >= KAPI2[b][1] - 5 && P.y < KAPI2[b][1] + 12) en = b;
       if (en !== yakin) { yakin = en; if (en) ses("tik"); }
       let enN = null; if (!en && !GZ.kilit) { let eu = 1e9; for (const n of NESNE) { const dx = Math.abs(P.x - n.x), dy = Math.abs(P.y - n.y); const uz = dx + dy + (n.uzak || 0); if (dx < (n.r || 14) && dy < (n.ry || 12) && uz < eu && (!n.kosul || n.kosul())) { eu = uz; enN = n; } } }
-      if (enN !== yakinN) { yakinN = enN; if (enN) ses("tik"); }
+      if (enN !== yakinN) { yakinN = enN; if (enN && !enN.sessiz) ses("tik"); }
       kol.classList.toggle("var", !!(en || enN || GZ.kilitA));
       if (en && sonraGir === en && !hedefYol) geziGir(en); else if (!hedefYol) sonraGir = null;
       if (sonraN && !hedefYol) { const sn = sonraN; sonraN = null; if (enN === sn) sn.ne(sn); }
@@ -677,7 +727,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     // Tinko ile Gece: arkada olan önce çizilir; sonra önlerinde kalan parçalar
     for (const o of GZ.CIZ) if (o.y <= P.y) o.ciz(c, T);
     if (G.y < P.y) kediCiz(c, G.x, G.y, T);
-    if (GZ.ozelCiz) GZ.ozelCiz(c, T); else tinkoCiz(c, P.x, P.y, P.yon, P.yuru ? 1 + (Math.floor(P.faz) % 2) : 0);
+    if (GZ.ozelCiz) GZ.ozelCiz(c, T); else { tinkoTam(c, P.x, P.y, P.yon, P.yuru ? 1 + (Math.floor(P.faz) % 2) : 0); if (GZ.pUst) GZ.pUst(c, T); }
     if (G.y >= P.y) kediCiz(c, G.x, G.y, T);
     for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
     if (P.y < 352 && P.x > 580 && P.x < 716) { c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
@@ -711,9 +761,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
 
   // ---------- başlangıç ----------
   olc();
-  const ilk = location.hash.slice(1); if (ilk === "ofis") ofis.hidden = false; else if (ilk === "iletisim") ilet.hidden = false; else if (SIRA.includes(ilk)) konum = SIRA.indexOf(ilk);
-  yerles();
-  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h === "ofis") ofisAc(true); else if (h === "iletisim") iletAc(true); else if (SIRA.includes(h)) git(SIRA.indexOf(h)); });
+  // video köprüsü: #kart-002 Kütüphane'yi ve o kartın önizlemesini açar (kısa adresler: v/<konu>.html, kopru_yap.cjs üretir)
+  const kartHash = (h) => { const m = /^kart-(\d{1,3})$/.exec(h); return m ? KART.findIndex((k) => k[0] === "#" + m[1].padStart(3, "0") && k[4] && k[3] && k[3] <= BUGUN) : -2; };
+  const ilk = location.hash.slice(1), ilkK = kartHash(ilk); if (ilk === "ofis") ofis.hidden = false; else if (ilk === "iletisim") ilet.hidden = false; else if (SIRA.includes(ilk)) konum = SIRA.indexOf(ilk); else if (ilkK > -2) konum = SIRA.indexOf("kutuphane");
+  yerles(); if (ilkK >= 0) onzAc(ilkK);
+  addEventListener("hashchange", () => { const h = location.hash.slice(1), ki = kartHash(h); if (h === "ofis") ofisAc(true); else if (h === "iletisim") iletAc(true); else if (SIRA.includes(h)) git(SIRA.indexOf(h)); else if (ki > -2) { git(SIRA.indexOf("kutuphane")); if (ki >= 0) onzAc(ki); } });
   // ---------- açılış: kasaba görseli ve başlık fontu hazır olunca sahne bulanıktan nete açılır; iç mekânlar ondan sonra, sırayla indirilir ----------
   (function () {
     const d = document.documentElement, sonra = () => { let i = 0; (function sira2() { if (i < N) { yukle(KAT[i++]); setTimeout(sira2, 900); } })(); };
