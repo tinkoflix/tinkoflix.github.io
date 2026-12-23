@@ -44,7 +44,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   function ugultu(ac) { try {
     if (!ac || !sesAcik) { if (ugK) { const u = ugK; ugK = null; u[1].gain.setTargetAtTime(.0001, sc.currentTime, .2); setTimeout(() => { try { u[0].stop(); } catch (e) {} }, 1100); } return; }
     if (ugK) return; const c = sesHazir(); if (!c) return; const n = Math.floor(c.sampleRate * 3.1), b = c.createBuffer(1, n, c.sampleRate), v = b.getChannelData(0); for (let i = 0; i < n; i++) v[i] = Math.random() * 2 - 1;
-    const k = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); k.buffer = b; k.loop = true; f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = .35; g.gain.value = .0001; g.gain.setTargetAtTime(.07, c.currentTime, .9); k.connect(f); f.connect(g); g.connect(c.destination); k.start(); ugK = [k, g];
+    const k = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); k.buffer = b; k.loop = true; f.type = "bandpass"; f.frequency.value = 2600; f.Q.value = .35; g.gain.value = .0001; g.gain.setTargetAtTime(.022, c.currentTime, .9); k.connect(f); f.connect(g); g.connect(c.destination); k.start(); ugK = [k, g];
   } catch (e) {} }
   function hisirti(f0, f1, sure, guc) { const c = sesHazir(); if (!c) return; const t = c.currentTime, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = gurultu; fl.type = "bandpass"; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + sure);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + sure * .35); g.gain.exponentialRampToValueAtTime(.0001, t + sure); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); s.stop(t + sure + .02); }
@@ -388,7 +388,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const w = blok((ra - Math.hypot(x - cx, (y - cy) * 1.05)) / 5, x, y); if (w) { const o = (Bk - w) / 2; pc.clearRect(x * Bk + o, y * Bk + o, w + (w === Bk), w + (w === Bk)); } }
   }
   function yukle(k) { if (!k || k.yuklu) return; k.yuklu = true; k.kat.querySelectorAll("img[data-src]").forEach((i) => { i.src = i.dataset.src; }); }
-  const canlan = (sure, adim, bitti) => { const t0 = performance.now(); (function kare(t) { const p = Math.max(0, Math.min(1, (t - t0) / sure)); adim(p); p < 1 ? requestAnimationFrame(kare) : bitti && bitti(); })(t0); };
+  // Kare isteği. Tarayıcının verdiği kare saatine güvenilmez: uzak masaüstü, sanal ekran ve bazı uygulama içi tarayıcılarda sayfa saatinden geri kalır, geçiş hiç bitmezdi
+  // (OYNA açılmıyor, "Kasabaya dön" binada kalıyordu). Saat hep performance.now(); kare 250 ms gelmezse zamanlayıcı devralır.
+  const kareIste = (f, gizliyken) => { let z = 0, r = 0, bitti = false; const g = () => { if (bitti) return; bitti = true; clearTimeout(z); cancelAnimationFrame(r); f(performance.now()); }; r = requestAnimationFrame(g); z = setTimeout(() => { if (gizliyken || !document.hidden) g(); }, 250); };
+  // Geçişin içinde hata çıksa bile perde kalkar ve kilit açılır: site ölü düğmeyle kalmaz.
+  const canlan = (sure, adim, bitti) => { const t0 = performance.now(); (function kare(t) { const p = Math.max(0, Math.min(1, (t - t0) / sure)); try { adim(p); } catch (e) { hataYaz(e); } if (p < 1) return kareIste(kare, true); try { if (bitti) bitti(); } catch (e) { hataYaz(e); perdeT.style.display = "none"; mesgul = false; } })(t0); };
   const yum = (p) => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, cik = (p) => 1 - Math.pow(1 - p, 3);
 
   function yerles() {   // konum'a göre sabit görünüm
@@ -551,8 +555,14 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
   function kasabaIste() {
     if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (GZ.istendi) return; GZ.istendi = true;
-    (function yukle2() { const kj = document.createElement("script"); kj.src = kasabaAdres(); kj.onload = () => { if (!GZ.kasaba) GZ.kasabasiz = true; }; kj.onerror = () => { kj.remove(); if (++kjDeneme > 4) { kasabaHata = true; return; } setTimeout(yukle2, 900 * kjDeneme); }; document.head.appendChild(kj); })();
+    asiliBak(); (function yukle2() { const kj = document.createElement("script"); kj.src = kasabaAdres(); kj.onload = () => { if (!GZ.kasaba) GZ.kasabasiz = true; }; kj.onerror = () => { kj.remove(); if (++kjDeneme > 4) { kasabaHata = true; return; } setTimeout(yukle2, 900 * kjDeneme); }; document.head.appendChild(kj); })();
   }
+  // Yükleme hata vermeden asılı kalırsa (kopuk bağlantı) 25 sn sonra yanına ikinci istek açılır; ilki de sürer, hangisi önce gelirse o kullanılır.
+  let asiliN = 0; function asiliBak() { setTimeout(() => {
+    if (kasabaHazir() || kasabaHata || ++asiliN > 4) return; const y = "?t=" + asiliN;
+    if (!hazirImg) { const im = new Image(); im.onload = () => { if (!hazirImg) { hAvif.remove(); hImg.src = im.src; } }; im.src = "gorsel/kasaba2b." + (asiliN % 2 && hAvif.parentNode ? "avif" : "webp") + y; }
+    if (!GZ.kasaba && !GZ.kasabasiz) { const kj = document.createElement("script"); kj.src = kasabaAdres() + "&t=" + asiliN; document.head.appendChild(kj); }
+    asiliBak(); }, 25000); }
   function kasabaBekle() {
     const a = document.querySelector(".dugme.oyna"), yaz = (m) => { if (a) { a.lastChild.nodeValue = m; a.classList.toggle("bekliyor", m === "YÜKLENİYOR"); } };
     if (kasabaHata) { kasabaHata = false; imgDeneme = kjDeneme = 0; if (!hazirImg) hImg.src = "gorsel/kasaba2b.webp?y=" + Date.now() % 1e6; if (!GZ.kasaba && !GZ.kasabasiz) { GZ.istendi = false; kjDeneme = 1 + Date.now() % 1e6; kasabaIste(); } }
@@ -706,10 +716,12 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const hataBir = {}, hataYaz = (e) => { const m = String(e && e.message); if (!hataBir[m]) { hataBir[m] = 1; setTimeout(() => { throw e; }); } }, olay = (ad, v) => { try { GZ.olay(ad, v); } catch (e) { hataYaz(e); } };
   function geziGir(k) { if (!k || mesgul) return; olay("gir", k); hedefYol = null; sonraGir = null; sonraN = null; Object.keys(tus).forEach((q) => (tus[q] = false)); if (k === "ofis") { P.y += 5; P.yon = 0; return ofisAc(true); } git(SIRA.indexOf(k)); }
   function geziKapiya(b) { iceri = null; adim = null; P.x = KAPI2[b][0]; P.y = KAPI2[b][1] + 5; P.yon = 0; P.yuru = false; hedefYol = null; sonraGir = null; }
+  let oynaZ = 0;
   function geziBasla() {
+    if (mesgul && !gezi) { clearTimeout(oynaZ); oynaZ = setTimeout(geziBasla, 120); return; }   // sayfa geçişi sürerken basılan OYNA boşa gitmez, geçiş bitince açılır
     if (gezi || mesgul || konum >= 0) return; kasabaIste(); if (!kasabaHazir()) return kasabaBekle(); mesgul = true; adim = null; iceri = null; perdeT.style.display = "block"; ses("kapat");
     canlan(420, (p) => perdeCiz(yum(p), 0, "#1b1035"), () => {
-      gezi = true; document.documentElement.classList.add("yuruyor"); giris.classList.add("gizli"); gezHud.hidden = false; olay("basla"); P.x = BAS[0]; P.y = BAS[1]; P.yon = 0; hedefYol = null; sonraGir = null; yakin = null; ses("ac"); geziZ = performance.now(); requestAnimationFrame(geziKare);
+      gezi = true; document.documentElement.classList.add("yuruyor"); giris.classList.add("gizli"); gezHud.hidden = false; olay("basla"); P.x = BAS[0]; P.y = BAS[1]; P.yon = 0; hedefYol = null; sonraGir = null; yakin = null; ses("ac"); geziZ = performance.now(); kareIste(geziKare);
       canlan(560, (p) => perdeCiz(1, Math.max(.001, yum(p)), "#1b1035"), () => { perdeT.style.display = "none"; mesgul = false; });
     });
   }
@@ -746,7 +758,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     hedefYol = yolBul([P.x, P.y], [wx, wy]); sonraGir = null;
   }
   function geziKare(t) {
-    if (!gezi) return; const dt = Math.min(.05, (t - geziZ) / 1000); geziZ = t; requestAnimationFrame(geziKare); if (konum >= 0) return;
+    if (!gezi) return; const dt = Math.max(0, Math.min(.05, (t - geziZ) / 1000)); geziZ = t; kareIste(geziKare); if (konum >= 0) return;
     if (GZ.oyun) { if (!mesgul) padOku(); GZ.oyun.kare(dt, t / 1000); return; }
     if (!mesgul && !panoAcik() && !GZ.dur) {
       padOku(); if (GZ.kilit || adim) hedefYol = null;
