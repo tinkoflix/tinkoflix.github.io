@@ -534,11 +534,13 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       c.globalCompositeOperation = "lighter"; const a = Math.min(1, k); for (let i = 0; i < 4; i++) { c.globalAlpha = a * (.22 - i * .045); dk(c, sx - g - 1 - i * 2, y1 + 2 + i * 3, g * 2 + 2 + i * 4, 3, "#ffb955"); } c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; }
   }
   function kapiAdim(k) { if (adim || mesgul) return; if (azHareket) return geziGir(k); adim = { k, t: 0, x: P.x, y: P.y }; hedefYol = null; sonraGir = null; sonraN = null; Object.keys(tus).forEach((q) => (tus[q] = false)); }
-  const hImg = new Image(); let hazirImg = false; hImg.onload = () => (hazirImg = true);
-  // kasabanın görseli (700 KB) ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
+  const hImg = new Image(); let hazirImg = false; hImg.onload = () => { hazirImg = true; };
+  // görselin hafif hali AVIF (325 KB); tarayıcı tanımıyorsa <picture> kendiliğinden eski WebP'yi (689 KB) indirir, AVIF bozuk gelirse onerror WebP'ye döner. Üretim: hafif_dene.cjs (kaynak kasaba2b/v1_ham.png)
+  const hResim = document.createElement("picture"), hAvif = document.createElement("source"); hAvif.type = "image/avif"; hAvif.srcset = "gorsel/kasaba2b.avif"; hResim.append(hAvif, hImg);
+  // kasabanın görseli ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
   // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
-  const SURUM = "33"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
-  hImg.onerror = () => { if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
+  const SURUM = "34"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  hImg.onerror = () => { if (hAvif.parentNode) { hAvif.remove(); return; } if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
   const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
   function kasabaIste() {
@@ -829,7 +831,9 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   addEventListener("hashchange", () => { const h = location.hash.slice(1), ki = kartHash(h); if (h === "ofis") ofisAc(true); else if (h === "iletisim") iletAc(true); else if (SIRA.includes(h)) git(SIRA.indexOf(h)); else if (ki > -2) { git(SIRA.indexOf("kutuphane")); if (ki >= 0) onzAc(ki); } });
   // ---------- açılış: kasaba görseli ve başlık fontu hazır olunca sahne bulanıktan nete açılır; iç mekânlar ondan sonra, sırayla indirilir ----------
   (function () {
-    const d = document.documentElement, sonra = () => { kasabaOn(); let i = 0; (function sira2() { if (i < N) { yukle(KAT[i++]); setTimeout(sira2, 900); } })(); };
+    const d = document.documentElement, sonra = () => {   // önce kasaba, sonra bina içleri: hepsi birden inince yavaş ağda kasaba en sona kalıyordu. Kullanıcı bir binaya girerse o bina beklemez (yerles)
+      kasabaOn(); const bas = performance.now(); let i = 0;
+      (function sira2() { if (hImg.getAttribute("src") && !hazirImg && !kasabaHata && performance.now() - bas < 45000) return setTimeout(sira2, 250); if (i < N) { yukle(KAT[i++]); setTimeout(sira2, 900); } })(); };
     document.querySelectorAll(".tabela[data-b],.menu a[data-git]").forEach((a) => a.addEventListener("pointerenter", () => yukle(kat(a.dataset.b || a.dataset.git)), { passive: true }));
     if (!d.classList.contains("acilis")) return setTimeout(sonra, 1500);
     let bitti = false; const ac = () => { if (bitti) return; bitti = true; d.classList.remove("acilis"); if (!azHareket) { d.classList.add("acildi"); setTimeout(() => d.classList.remove("acildi"), 1500); } setTimeout(sonra, 1600); };
