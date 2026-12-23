@@ -80,7 +80,10 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const VIZYON = {"simdi":["8oU55kHouDU","Matematik Sınavına Nasıl Çalışılır?"],"sirada":["Sınav Rehberi 2: Türkçe","2026-12-23T17:00:00+03:00"],"onceki":[["Qno6w5IH5fM","Yağmur Dinene Kadar Benimle Ders Çalış"],["eKvEsaFwOKY","8 Ders Çalışma Yöntemini Sıraladım: Hangisi En VERİMLİ?"],["Oc3MqZvAu6U","Kar Yağarken Benimle Ders Çalış"]]};
   let VZ = VIZYON.simdi;   // kasabadaki afiş panosu da bunu gösterir (GZ.vizyon)
   // sıradaki videolar (içerik takviminden; geçen satır kendiliğinden düşer) ve özel gün notları [ilk gün, son gün, not]
-  const PROGRAM = [["Sınav Rehberi 2: Türkçe","2026-12-23T17:00:00+03:00"],["Sınav Rehberi 3: Fen","2026-12-30T17:00:00+03:00"],["Sınav Rehberi 4: İngilizce","2027-01-02T17:00:00+03:00"],["Sınav Rehberi 5: Edebiyat","2027-01-06T17:00:00+03:00"]];
+  // [ad, zaman, "aksam"]: üçüncü alan varsa saat kesin değildir, sitede saat yazmaz.
+  const PROGRAM = [["Sınav Rehberi 2: Türkçe","2026-12-23T21:00:00+03:00","aksam"],["Sınav Rehberi 3: Fen","2026-12-30T17:00:00+03:00"],["Sınav Rehberi 4: İngilizce","2027-01-02T17:00:00+03:00"],["Sınav Rehberi 5: Edebiyat","2027-01-06T17:00:00+03:00"]];
+  // "Yayında" yalnız saate bakmaz: adın son kelimesi (Türkçe, Fen...) kanaldaki son videonun başlığında geçmeli (veri/vizyon.json)
+  const yayinda = (p) => VZ[1].toLocaleLowerCase("tr").includes(p[0].split(" ").pop().toLocaleLowerCase("tr")); let notTazele = null;
   const GUNLER = [["2026-12-31","2026-12-31","Yılın son günü. Bugün ders yok, vicdan azabı da yok."],["2027-01-01","2027-01-01","İyi yıllar. Plan yarın da yapılır, bugün dinlen."],["2027-01-04","2027-01-15","Yazılı haftaları başladı. Kontrol listesi Kütüphane'de duruyor."],["2027-01-22","2027-01-22","Bugün karne günü. Notun ne olursa olsun tatili hak ettin."],["2027-01-23","2027-02-05","Yarıyıl tatili. Kasaba açık, acele eden yok."],["2027-02-08","2027-02-08","İkinci dönem bugün başlıyor. İlk hafta yalnızca düzenini kur."],["2027-03-05","2027-03-05","LGS'ye 100 gün var. Yüz gün uzun süre; bugün tek konu yeter."],["2027-03-11","2027-03-11","YKS'ye 100 gün var. Bugün bayram; saymaya yarın başlarsın."],["2027-03-09","2027-03-10","İyi bayramlar. Kitaplar üç gün bekler."],["2027-04-23","2027-04-23","23 Nisan kutlu olsun. Kasabada bugün tatil havası var."],["2027-05-16","2027-05-19","İyi bayramlar. Bir gün dinlenmek kimseye sınav kaybettirmedi."],["2027-06-12","2027-06-12","Yarın LGS. Bu akşam yeni konu açma, erken yat."],["2027-06-13","2027-06-13","Bugün LGS. Kolay gelsin; bildiğini yap, yeter."],["2027-06-18","2027-06-18","Yarın TYT. Çantanı bu akşam hazırla, erken yat."],["2027-06-19","2027-06-20","YKS hafta sonu. Kolay gelsin; bildiğini yap, yeter."],["2027-06-25","2027-06-25","Karne günü. Yaz başladı, kasaba yerinde duruyor."]];
   // bugünün tarihi (?gun=YYYY-AA-GG ile denenir): günün notu ve kartların açılışı buna bakar
   const BUGUN = (() => { const t = new Date(); return (/[?&]gun=(\d{4}-\d\d-\d\d)/.exec(location.search) || [])[1] || t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })();
@@ -180,12 +183,14 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   (function () {
     const yz = kat("sinema").yz, q = (s) => yz.querySelector(s), ad = q('[data-vz="ad"]'), gun = q('[data-vz="gun"]'), kalan = q('[data-vz="kalan"]');
     const yaz = () => {
-      const simdi = Date.now(), p = PROGRAM.find((x) => new Date(x[1]) - simdi > -216e5);   // yayından 6 saat sonrasına kadar aynı film, sonra sıradaki
+      const simdi = Date.now(), p = PROGRAM.find((x) => new Date(x[1]) - simdi > (yayinda(x) ? -216e5 : -1728e5));   // yayından 6 saat sonrasına kadar aynı film, sonra sıradaki; kanalda görünmediyse 2 gün bekler
       if (!p) { ad.textContent = "Yeni film yolda"; gun.textContent = "Günü belli olunca burada yazar."; kalan.hidden = true; return; }
       const z = new Date(p[1]), dk = Math.floor((z - simdi) / 60000), g = Math.floor(dk / 1440), s = Math.floor((dk % 1440) / 60);
       ad.textContent = p[0]; kalan.hidden = false;
-      gun.textContent = z.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }) + " · " + String(z.getHours()).padStart(2, "0") + "." + String(z.getMinutes()).padStart(2, "0");
-      kalan.textContent = dk <= 0 ? "Yayında, kanalda izle" : dk < 60 ? dk + " dakika sonra" : g ? g + " gün " + s + " saat sonra" : s + " saat " + (dk % 60) + " dk sonra";
+      const tarih = z.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }), cikti = yayinda(p), bugunMu = z.toDateString() === new Date(simdi).toDateString();
+      if (dk <= 0 && !cikti && !bugunMu) { gun.textContent = "Günü belli olunca burada yazar."; kalan.textContent = "Çok yakında"; return; }
+      gun.textContent = tarih + (p[2] ? " akşamı" : " · " + String(z.getHours()).padStart(2, "0") + "." + String(z.getMinutes()).padStart(2, "0"));
+      kalan.textContent = cikti ? "Yayında, kanalda izle" : p[2] && bugunMu ? "Son rötuşlar yapılıyor" : dk <= 0 ? "Bugün kanalda" : dk < 60 ? dk + " dakika sonra" : g ? g + " gün " + s + " saat sonra" : s + " saat " + (dk % 60) + " dk sonra";
     };
     yaz(); setInterval(yaz, 60000);
     // perdedeki video ve "Kaçırdıysan": her gece yenilenen veri/vizyon.json (okunamazsa sayfadaki liste kalır)
@@ -203,7 +208,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (location.protocol !== "file:" && window.fetch) fetch("veri/vizyon.json?g=" + new Date().toISOString().slice(0, 10)).then((r) => r.ok ? r.json() : null).then((v) => {
       if (!v || !kimlik(v.simdi) || !Array.isArray(v.onceki) || !v.onceki.every(kimlik)) return;
       if (sonV) sonV.href = "https://youtu.be/" + v.simdi[0];
-      hafta = v.simdi; VZ = v.simdi; if (gs === "hafta") perde(hafta, "hafta");
+      hafta = v.simdi; VZ = v.simdi; yaz(); if (notTazele) notTazele(); if (gs === "hafta") perde(hafta, "hafta");
       yz.querySelectorAll(".vz-onceki a").forEach((e, i) => { const o = v.onceki[i]; if (!o) return; e.href = "https://youtu.be/" + o[0]; e.querySelector("b").textContent = o[1]; resim(e.querySelector("img"), "https://i.ytimg.com/vi/" + o[0] + "/mqdefault.jpg"); });
     }).catch(() => {});
   })();
@@ -472,10 +477,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   (function () {
     const bugun = BUGUN;
     const v = PROGRAM.find((x) => x[1].slice(0, 10) === bugun);
-    const metin = v ? "Bugün yeni video var, saat " + v[1].slice(11, 16).replace(":", ".") + ": " + v[0] : (GUNLER.find((x) => bugun >= x[0] && bugun <= x[1]) || [])[2] || (window.GECE ? "Geç oldu. Kasaba yarın da burada; sen yat, yarın devam." : "");
+    const vMetin = () => yayinda(v) ? "Yeni video yayında: " + v[0] : v[2] ? v[0] + " yolda, yetişirse bu akşam." : "Bugün yeni video var, saat " + v[1].slice(11, 16).replace(":", ".") + ": " + v[0];
+    const metin = v ? vMetin() : (GUNLER.find((x) => bugun >= x[0] && bugun <= x[1]) || [])[2] || (window.GECE ? "Geç oldu. Kasaba yarın da burada; sen yat, yarın devam." : "");
     let kapali = null; try { kapali = localStorage.getItem("tinko-not"); } catch (e) {}
     if (!metin || kapali === bugun) return;
-    const n = html(document.body, '<button class="gun-not" aria-label="Notu kapat"><span></span><i>×</i></button>'); n.firstChild.textContent = metin;
+    const n = html(document.body, '<button class="gun-not" aria-label="Notu kapat"><span></span><i>×</i></button>'); n.firstChild.textContent = metin; if (v) notTazele = () => { n.firstChild.textContent = vMetin(); };
     n.onclick = () => { n.remove(); try { localStorage.setItem("tinko-not", bugun); } catch (e) {} };
   })();
 
