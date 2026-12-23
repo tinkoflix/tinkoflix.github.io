@@ -856,6 +856,7 @@ html.yuruyor.kollu:not(.icerde) .bildirim{bottom:auto;top:calc(var(--ust-y,64px)
 
 /* ---------- tur 27: kasabada nesneler, kayıp sayfalar, öğretici, mini oyunlar ---------- */
 .dugme.oyna{font:400 27px/1 Jersey,monospace;letter-spacing:.14em;padding:12px 30px 10px 22px;gap:9px}
+.dugme.oyna.bekliyor{cursor:progress;opacity:.82;letter-spacing:.08em}
 .dugme.oyna svg{width:17px;height:17px;fill:#fff;margin-top:-2px}
 .gez-hud2 .defter{gap:7px;cursor:pointer}
 .gez-hud2 .defter i{width:11px;height:13px;background:#fff8e8;box-shadow:inset 2px 0 0 #F21817,inset 0 -4px 0 #9fbfe0}

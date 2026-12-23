@@ -48,20 +48,6 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   } catch (e) {} }
   function hisirti(f0, f1, sure, guc) { const c = sesHazir(); if (!c) return; const t = c.currentTime, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = gurultu; fl.type = "bandpass"; fl.Q.value = 1.2; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + sure);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(guc, t + sure * .35); g.gain.exponentialRampToValueAtTime(.0001, t + sure); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t); s.stop(t + sure + .02); }
-  const ORTAM = {}; let ortamVar = false, uzunG = null;   // kasabanın yer sesleri (deniz, çeşme): döngülü ve kısık. kasaba.js yakınlığa göre gücünü verir; içeride, oyunda ve sekme gizliyken susar
-  function ortam(ad, guc) { try {
-    let o = ORTAM[ad]; if (!sesAcik || !(guc > .0005)) { if (o && o.acik) { o.acik = false; o.g.gain.setTargetAtTime(.0001, sc.currentTime, .25); } return; }
-    const c = sesHazir(); if (!c) return;
-    if (!o) {
-      if (!uzunG) { const n = Math.floor(c.sampleRate * 4.3), b = c.createBuffer(1, n, c.sampleRate), v = b.getChannelData(0); for (let i = 0; i < n; i++) v[i] = Math.random() * 2 - 1; uzunG = b; }
-      const dnz = ad === "deniz", k = c.createBufferSource(), f = c.createBiquadFilter(), d = c.createGain(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain();
-      k.buffer = uzunG; k.loop = true; f.type = "bandpass"; f.frequency.value = dnz ? 640 : 3400; f.Q.value = dnz ? .5 : .9;
-      d.gain.value = dnz ? .55 : .85; l.frequency.value = dnz ? .14 : 6.5; lg.gain.value = dnz ? .45 : .15; l.connect(lg); lg.connect(d.gain);   // deniz: yedi saniyede bir kabaran dalga; çeşme: ince, titrek su
-      g.gain.value = .0001; k.connect(f); f.connect(d); d.connect(g); g.connect(c.destination); k.start(0, dnz ? 0 : 1.7); l.start(); o = ORTAM[ad] = { g, acik: false };
-    }
-    o.acik = true; ortamVar = true; o.g.gain.setTargetAtTime(guc, c.currentTime, .35);
-  } catch (e) {} }
-  function ortamSus() { if (!ortamVar) return; ortamVar = false; for (const ad in ORTAM) ortam(ad, 0); }
   const SES = {
     tik: () => nota(720, 720, .05, "square", .035),
     sec: () => { nota(520, 520, .05, "square", .035); nota(780, 780, .07, "square", .035, .05); },
@@ -415,7 +401,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   // ---------- geçiş: her zaman doğrudan hedefe, tek renkle ----------
   let sonGecis = 0, sonTeker = 0, birikim = 0;
   function git(hedef) {
-    hedef = Math.max(-1, Math.min(N - 1, hedef)); if (mesgul || hedef === konum) return; if (!ofis.hidden) ofis.hidden = true; if (!ayar.hidden) ayar.hidden = true; onz.hidden = true;
+    hedef = Math.max(-1, Math.min(N - 1, hedef)); if (mesgul || hedef === konum) return; adim = null; if (!ofis.hidden) ofis.hidden = true; if (!ayar.hidden) ayar.hidden = true; onz.hidden = true;
     const once = konum, renk = RENK[SIRA[hedef < 0 ? once : hedef]], kapi = KAPI[SIRA[hedef < 0 ? once : hedef]];
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if (azHareket) { konum = hedef; yerles(); adresYaz(); return; }
@@ -466,7 +452,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     <div class="ayar-satir"><div><b>Görünüm</b><span data-cihaz></span></div><div class="ayar-oto">Otomatik</div></div>
     <p class="ayar-alt">Seçimlerin yalnız bu cihazda saklanır.</p></div></div>`);
   function ayarUygula(kaydet) {
-    sesAcik = !!AYAR.ses; if (!sesAcik) { ugultu(false); ortamVar = true; ortamSus(); } azHareket = !!AYAR.az; document.documentElement.classList.toggle("az", azHareket); kollu = dokunmatik && !!AYAR.kol; document.documentElement.classList.toggle("kollu", kollu);
+    sesAcik = !!AYAR.ses; if (!sesAcik) ugultu(false); azHareket = !!AYAR.az; document.documentElement.classList.toggle("az", azHareket); kollu = dokunmatik && !!AYAR.kol; document.documentElement.classList.toggle("kollu", kollu);
     const sd = $("sesDugme"); if (sd) { sd.classList.toggle("kapali", !sesAcik); sd.setAttribute("aria-pressed", sesAcik); }
     ayar.querySelectorAll("[data-ayar] button").forEach((b) => { const s = +b.dataset.v === AYAR[b.parentNode.dataset.ayar]; b.classList.toggle("secili", s); b.setAttribute("aria-pressed", s); });
     if (kaydet) try { localStorage.setItem("tinko-ayar", JSON.stringify(AYAR)); } catch (e) {}
@@ -549,6 +535,26 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   }
   function kapiAdim(k) { if (adim || mesgul) return; if (azHareket) return geziGir(k); adim = { k, t: 0, x: P.x, y: P.y }; hedefYol = null; sonraGir = null; sonraN = null; Object.keys(tus).forEach((q) => (tus[q] = false)); }
   const hImg = new Image(); let hazirImg = false; hImg.onload = () => (hazirImg = true);
+  // kasabanın görseli (700 KB) ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
+  // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
+  const SURUM = "33"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  hImg.onerror = () => { if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
+  const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
+  function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
+  function kasabaIste() {
+    if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (GZ.istendi) return; GZ.istendi = true;
+    (function yukle2() { const kj = document.createElement("script"); kj.src = kasabaAdres(); kj.onload = () => { if (!GZ.kasaba) GZ.kasabasiz = true; }; kj.onerror = () => { kj.remove(); if (++kjDeneme > 4) { kasabaHata = true; return; } setTimeout(yukle2, 900 * kjDeneme); }; document.head.appendChild(kj); })();
+  }
+  function kasabaBekle() {
+    const a = document.querySelector(".dugme.oyna"), yaz = (m) => { if (a) { a.lastChild.nodeValue = m; a.classList.toggle("bekliyor", m === "YÜKLENİYOR"); } };
+    if (kasabaHata) { kasabaHata = false; imgDeneme = kjDeneme = 0; if (!hazirImg) hImg.src = "gorsel/kasaba2b.webp?y=" + Date.now() % 1e6; if (!GZ.kasaba && !GZ.kasabasiz) { GZ.istendi = false; kjDeneme = 1 + Date.now() % 1e6; kasabaIste(); } }
+    if (kasabaZ) return; yaz("YÜKLENİYOR");
+    kasabaZ = setInterval(() => {
+      if (kasabaHata) { clearInterval(kasabaZ); kasabaZ = 0; yaz("TEKRAR DENE"); bildir("Kasaba yüklenemedi. Bağlantına bakıp tekrar dene."); return; }
+      if (!kasabaHazir() || mesgul) return; clearInterval(kasabaZ); kasabaZ = 0; yaz("OYNA");
+      if (konum < 0 && ofis.hidden && ayar.hidden) geziBasla();   // beklerken bir binaya girdiyse kasaba kendiliğinden açılmaz
+    }, 120);
+  }
   function tabelaCiz(c, ad, ox, y, r) { c.font = "10px Jersey, monospace"; const w = Math.ceil(c.measureText(ad).width) + 12, x = Math.round(ox - w / 2); dk(c, x - 1, y - 1, w + 2, 12, KOYU); dk(c, x, y, w, 10, "#fff8e8"); dk(c, x + 2, y + 3, 4, 4, r); c.fillStyle = KOYU; c.textBaseline = "top"; c.fillText(ad, x + 8, y); }
   function tinkoCiz(c, x, y, yon, kare) {   // x, y: ayakların ortası; yon 0 aşağı, 1 sol, 2 sağ, 3 yukarı; kare 0 durur, 1-2 yürür
     const X = Math.round(x) - 8, Y = Math.round(y) - 23, z = kare ? -1 : 0, K = "#1d1416", R = "#F21817", S = "#2a2732";
@@ -660,13 +666,13 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (padV[0] || padV[1]) { hedefYol = null; sonraGir = null; sonraN = null; }
     const a = d(0), b = d(1); if (a && !padOnce[0]) etkilesim(); if (!a && padOnce[0]) etkilesim(false); if (b && !padOnce[1] && !mesgul) geziCik(); padOnce = [a, b];
   }
-  document.addEventListener("visibilitychange", () => { Object.keys(tus).forEach((q) => (tus[q] = false)); kolBirak(); if (document.hidden) { ortamSus(); ugultu(false); } });
+  document.addEventListener("visibilitychange", () => { Object.keys(tus).forEach((q) => (tus[q] = false)); kolBirak(); if (document.hidden) ugultu(false); });
   const geziKam = () => kamKapi(0, KAPI.kutuphane);
   // imzalar: Gece (yanına gidince peşine takılır), yaşayan kasaba (duman, ateş böcekleri, lamba), iskelenin ucundaki el yazısı not
   const G = { x: 432, y: 374, takip: false, yuru: false, yon: -1, faz: 0 }, BACA = [[245, 46], [353, 46], [481, 68]], iskeleNot = html(document.body, `<p class="iskele-not">Buraya kadar yürüdüysen, mola hak ettin.</p>`);
   // kancalar: kasaba.js (ilk "OYNA"da yüklenir) nesneleri, sayfaları, Gece'yi ve mini oyunları buraya takar
-  const NESNE = [], GZ = { P, G, tus, kolV, padV, NESNE, CIZ: [], UST: [], GUN: [], lamba: LAMBA.map(() => 0), kilit: false, kilitA: null, kilitTik: null, dur: false, oyun: null, oyunKapat: null, ozelCiz: null, odak: null, esc: null, olay: () => {},
-    HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, ortam, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), vizyon: () => VZ, pUst: null, bos: null, bosSu: null, bosIsir: null, bosT: (v) => (v == null ? bosT : (bosT = v)), tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, sabit, hud: gezHud, kolEl: kol, kaba, git,
+  const NESNE = [], GZ = { P, G, tus, kolV, padV, NESNE, CIZ: [], UST: [], GUN: [], lamba: LAMBA.map(() => 0), kilit: false, kilitA: null, kilitTik: null, dur: false, surum: SURUM, oyun: null, oyunKapat: null, ozelCiz: null, odak: null, esc: null, olay: () => {},
+    HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), vizyon: () => VZ, pUst: null, bos: null, bosSu: null, bosIsir: null, bosT: (v) => (v == null ? bosT : (bosT = v)), tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, sabit, hud: gezHud, kolEl: kol, kaba, git,
     kediCiz: (c, x, y, T, yon, yuru) => { const e = [G.yon, G.yuru, G.faz, G.uyanik, G.hal]; G.yon = yon || 1; G.yuru = !!yuru; G.faz = T * 10; G.uyanik = true; G.hal = null; kediCiz(c, x, y, T); G.yon = e[0]; G.yuru = e[1]; G.faz = e[2]; G.uyanik = e[3]; G.hal = e[4]; },
     iletAc: (a) => iletAc(a), gir: (k) => geziGir(k), kapiK, adim: () => (adim ? adim.k : iceri ? "+" + iceri : null), cik: () => geziCik(), kollu: () => kollu, az: () => azHareket, gezi: () => gezi, kapi: () => yakin, yakin: () => yakin || yakinN, kam: () => [kx, ky, gW, gH, olcek], vp: () => [vw, vh],
     engel: (r) => { ENG.push(r); izgaraKur(); },
@@ -688,19 +694,22 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx2 = x + dx, ny2 = y + dy, n = ny2 * GW + nx2; if (nx2 >= 0 && ny2 >= 0 && nx2 < GW && ny2 < GH && izgara[n] && once[n] < 0 && (!dx || !dy || (izgara[y * GW + nx2] && izgara[ny2 * GW + x]))) { once[n] = q; sira.push(n); } } }
     return null;
   }
-  function geziGir(k) { if (!k || mesgul) return; GZ.olay("gir", k); hedefYol = null; sonraGir = null; sonraN = null; Object.keys(tus).forEach((q) => (tus[q] = false)); if (k === "ofis") { P.y += 5; P.yon = 0; return ofisAc(true); } git(SIRA.indexOf(k)); }
+  // kasaba.js'ten gelen bir hata kareyi yarıda kesip ekranı boş bırakmasın: hata bir kez konsola düşer, çizim sürer
+  const hataBir = {}, hataYaz = (e) => { const m = String(e && e.message); if (!hataBir[m]) { hataBir[m] = 1; setTimeout(() => { throw e; }); } }, olay = (ad, v) => { try { GZ.olay(ad, v); } catch (e) { hataYaz(e); } };
+  function geziGir(k) { if (!k || mesgul) return; olay("gir", k); hedefYol = null; sonraGir = null; sonraN = null; Object.keys(tus).forEach((q) => (tus[q] = false)); if (k === "ofis") { P.y += 5; P.yon = 0; return ofisAc(true); } git(SIRA.indexOf(k)); }
   function geziKapiya(b) { iceri = null; adim = null; P.x = KAPI2[b][0]; P.y = KAPI2[b][1] + 5; P.yon = 0; P.yuru = false; hedefYol = null; sonraGir = null; }
   function geziBasla() {
-    if (gezi || mesgul || konum >= 0) return; mesgul = true; perdeT.style.display = "block"; ses("kapat"); if (!hImg.src) hImg.src = "gorsel/kasaba2b.webp";
+    if (gezi || mesgul || konum >= 0) return; kasabaIste(); if (!kasabaHazir()) return kasabaBekle(); mesgul = true; adim = null; iceri = null; perdeT.style.display = "block"; ses("kapat");
     canlan(420, (p) => perdeCiz(yum(p), 0, "#1b1035"), () => {
-      gezi = true; document.documentElement.classList.add("yuruyor"); giris.classList.add("gizli"); gezHud.hidden = false; if (!GZ.istendi) { GZ.istendi = true; const kj = document.createElement("script"); kj.src = "kasaba.js"; document.head.appendChild(kj); } GZ.olay("basla"); P.x = BAS[0]; P.y = BAS[1]; P.yon = 0; hedefYol = null; sonraGir = null; yakin = null; ses("ac"); geziZ = performance.now(); requestAnimationFrame(geziKare);
+      gezi = true; document.documentElement.classList.add("yuruyor"); giris.classList.add("gizli"); gezHud.hidden = false; olay("basla"); P.x = BAS[0]; P.y = BAS[1]; P.yon = 0; hedefYol = null; sonraGir = null; yakin = null; ses("ac"); geziZ = performance.now(); requestAnimationFrame(geziKare);
       canlan(560, (p) => perdeCiz(1, Math.max(.001, yum(p)), "#1b1035"), () => { perdeT.style.display = "none"; mesgul = false; });
     });
   }
   function geziBitir() {
     if (!gezi || mesgul) return; mesgul = true; perdeT.style.display = "block"; ses("kapat");
     canlan(420, (p) => perdeCiz(yum(p), 0, "#1b1035"), () => {
-      gezi = false; ortamSus(); GZ.olay("bitir"); document.documentElement.classList.remove("yuruyor"); gezHud.hidden = true; kolBirak(); if (document.fullscreenElement) tamEkran(); iskeleNot.classList.remove("acik"); giris.classList.toggle("gizli", konum >= 0); ses("ac");
+      gezi = false; adim = null; iceri = null; olay("bitir");   // kapıdan içeri adım yarıda kaldıysa (E, hemen ardından Esc) bir sonraki girişe taşınmasın
+      document.documentElement.classList.remove("yuruyor"); gezHud.hidden = true; kolBirak(); if (document.fullscreenElement) tamEkran(); iskeleNot.classList.remove("acik"); giris.classList.toggle("gizli", konum >= 0); ses("ac");
       canlan(560, (p) => perdeCiz(1, Math.max(.001, yum(p)), "#1b1035"), () => { perdeT.style.display = "none"; mesgul = false; });
     });
   }
@@ -729,8 +738,8 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     hedefYol = yolBul([P.x, P.y], [wx, wy]); sonraGir = null;
   }
   function geziKare(t) {
-    if (!gezi) return; const dt = Math.min(.05, (t - geziZ) / 1000); geziZ = t; requestAnimationFrame(geziKare); if (konum >= 0) { ortamSus(); return; }
-    if (GZ.oyun) { ortamSus(); if (!mesgul) padOku(); GZ.oyun.kare(dt, t / 1000); return; }
+    if (!gezi) return; const dt = Math.min(.05, (t - geziZ) / 1000); geziZ = t; requestAnimationFrame(geziKare); if (konum >= 0) return;
+    if (GZ.oyun) { if (!mesgul) padOku(); GZ.oyun.kare(dt, t / 1000); return; }
     if (!mesgul && !panoAcik() && !GZ.dur) {
       padOku(); if (GZ.kilit || adim) hedefYol = null;
       let vx = (tus.arrowright || tus.d ? 1 : 0) - (tus.arrowleft || tus.a ? 1 : 0) + kolV[0] + padV[0], vy = (tus.arrowdown || tus.s ? 1 : 0) - (tus.arrowup || tus.w ? 1 : 0) + kolV[1] + padV[1]; const elle = vx || vy; if (GZ.kilit || adim) { vx = 0; vy = 0; }
@@ -757,7 +766,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       kol.classList.toggle("var", !!(en || enN || GZ.kilitA));
       if (en && sonraGir === en && !hedefYol && !adim) kapiAdim(en); else if (!hedefYol) sonraGir = null;
       if (sonraN && !hedefYol) { const sn = sonraN; sonraN = null; if (enN === sn) sn.ne(sn); }
-      for (const f of GZ.GUN) f(dt, t / 1000);
+      for (const f of GZ.GUN) { try { f(dt, t / 1000); } catch (e) { hataYaz(e); } }
     }
     // --- çizim
     yavas = dt > .024 ? Math.min(240, yavas + 2) : Math.max(0, yavas - 1);
@@ -777,16 +786,16 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     const fz = Math.floor(T * 7) % 3; dk(c, 396 - fz, 283 + fz, 2, 2, "rgba(255,255,255,.85)"); dk(c, 400 + fz, 284 + fz * 2, 2, 2, "rgba(210,235,255,.85)"); dk(c, 398, 280 + fz, 1, 2, "#fff");
     BACA.forEach(([x, y], i) => { for (let n = 0; n < 3; n++) { const p = (T * .22 + n / 3 + i * .17) % 1, b = 3 + Math.round(p * 4); dk(c, Math.round(x + Math.sin(p * 5 + i) * 3 + p * 7), Math.round(y - p * 30), b, b, `rgba(244,232,238,${(.5 * (1 - p)).toFixed(2)})`); } });
     // Tinko ile Gece: arkada olan önce çizilir; sonra önlerinde kalan parçalar
-    for (const o of GZ.CIZ) if (o.y <= P.y) o.ciz(c, T);
+    for (const o of GZ.CIZ) if (o.y <= P.y) { try { o.ciz(c, T); } catch (e) { hataYaz(e); } }
     if (G.y < P.y) kediCiz(c, G.x, G.y, T);
     if (GZ.ozelCiz) GZ.ozelCiz(c, T); else if (!iceri) { const bh = bosHal(); if (adim) c.globalAlpha = Math.max(0, 1 - Math.max(0, adim.t / .34 - .35) / .65); tinkoTam(c, P.x, P.y, bh ? bh.yon : P.yon, P.yuru ? 1 + (Math.floor(P.faz) % 2) : 0); if (bh && bh.kirp) kirpCiz(c, bh.yon); if (GZ.pUst) GZ.pUst(c, T); c.globalAlpha = 1; }
     if (G.y >= P.y) kediCiz(c, G.x, G.y, T);
     for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
     if (P.y < 352 && P.x > 580 && P.x < 716) { c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
-    for (const o of GZ.CIZ) if (o.y > P.y) o.ciz(c, T);
+    for (const o of GZ.CIZ) if (o.y > P.y) { try { o.ciz(c, T); } catch (e) { hataYaz(e); } }
     c.globalCompositeOperation = "lighter"; LAMBA.forEach(([x, y], i) => { const ly = GZ.lamba[i]; c.globalAlpha = (.1 + .05 * Math.sin(T * 2.6 + i * 1.7)) * (1 + ly * 1.5); c.fillStyle = "#ffb04a"; c.beginPath(); c.arc(x, y - 40, 15 + ly * 8, 0, 7); c.fill(); }); c.globalAlpha = 1;
     for (let i = 0; i < 16; i++) { const a = Math.max(0, Math.sin(T * 1.1 + i * 2.3)); if (a < .15) continue; const bx = sacma(i, 7) / 1000 * HW, by = i % 2 ? 150 + sacma(i, 3) / 1000 * 44 : 230 + sacma(i, 5) / 1000 * 170, fx = Math.round(bx + Math.sin(T * .5 + i) * 12), fy = Math.round(by + Math.cos(T * .4 + i * 1.3) * 7); if (deniz(fx, fy)) continue; c.globalAlpha = a * .35; dk(c, fx - 1, fy - 1, 3, 3, "#ffe98a"); c.globalAlpha = a; dk(c, fx, fy, 1, 1, "#fffbd0"); } c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
-    for (const f of GZ.UST) f(c, T);
+    for (const f of GZ.UST) { try { f(c, T); } catch (e) { hataYaz(e); } }
     if (!adim && !iceri) { const ipn = yakin ? KAPI2[yakin] : yakinN && !GZ.kilit ? [yakinN.x + (yakinN.ix || 0), yakinN.y + (yakinN.iy || 0)] : null; if (ipn) ipucuCiz(c, ipn[0], ipn[1] - 39 - Math.floor(T * 2.5) % 2, (kollu ? "A" : kaba ? "DOKUN" : "E") + (!yakin && yakinN.ad ? " · " + yakinN.ad : "")); }
     if (hataGoster) { c.globalAlpha = .35; YUR.forEach((r) => dk(c, r[0], r[1], r[2] - r[0], r[3] - r[1], "#0f0")); ENG.forEach((r) => dk(c, r[0], r[1], r[2] - r[0], r[3] - r[1], "#f00")); ORT.forEach((r) => dk(c, r[0], r[1], r[2], r[3], "#00f")); c.globalAlpha = 1; for (const b in KAPI2) dk(c, KAPI2[b][0] - 2, KAPI2[b][1] - 2, 4, 4, "#ff0"); }
     c.restore();
@@ -820,7 +829,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   addEventListener("hashchange", () => { const h = location.hash.slice(1), ki = kartHash(h); if (h === "ofis") ofisAc(true); else if (h === "iletisim") iletAc(true); else if (SIRA.includes(h)) git(SIRA.indexOf(h)); else if (ki > -2) { git(SIRA.indexOf("kutuphane")); if (ki >= 0) onzAc(ki); } });
   // ---------- açılış: kasaba görseli ve başlık fontu hazır olunca sahne bulanıktan nete açılır; iç mekânlar ondan sonra, sırayla indirilir ----------
   (function () {
-    const d = document.documentElement, sonra = () => { let i = 0; (function sira2() { if (i < N) { yukle(KAT[i++]); setTimeout(sira2, 900); } })(); };
+    const d = document.documentElement, sonra = () => { kasabaOn(); let i = 0; (function sira2() { if (i < N) { yukle(KAT[i++]); setTimeout(sira2, 900); } })(); };
     document.querySelectorAll(".tabela[data-b],.menu a[data-git]").forEach((a) => a.addEventListener("pointerenter", () => yukle(kat(a.dataset.b || a.dataset.git)), { passive: true }));
     if (!d.classList.contains("acilis")) return setTimeout(sonra, 1500);
     let bitti = false; const ac = () => { if (bitti) return; bitti = true; d.classList.remove("acilis"); if (!azHareket) { d.classList.add("acildi"); setTimeout(() => d.classList.remove("acildi"), 1500); } setTimeout(sonra, 1600); };

@@ -3,12 +3,15 @@
 // Çerez yok, hesap yok: ilerleme yalnız bu cihazda (localStorage) durur.
 (function () {
   "use strict";
-  const GZ = window.Inis && window.Inis.gz; if (!GZ || GZ.kasaba) return; GZ.kasaba = true;
+  const GZ = window.Inis && window.Inis.gz; if (!GZ || GZ.kasaba) return;
+  // inis.js ile aynı yayından mı? (inis_sablon.js: SURUM). Tutmazsa kurulmaz: eski motorla yeni kasaba karışıp kasabayı dondurmasın. Sayfa yenilenince ikisi de yeni gelir.
+  if (GZ.surum !== "33") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
+  GZ.kasaba = true;
   const { P, G, dk, ses, nota, hisirti, bildir, html, NESNE, CIZ, UST, GUN, LAMBA, BANK, hImg } = GZ, D = document.documentElement;
   const KOYU = "#2a1838", SARI = "#FBFF0A", KIRMIZI = "#F21817", KREM = "#fff8e8";
   const oku = (ad, v) => { try { const k = JSON.parse(localStorage.getItem("tinko-" + ad)); return k == null ? v : k; } catch (e) { return v; } };
   const yaz = (ad, v) => { try { localStorage.setItem("tinko-" + ad, JSON.stringify(v)); } catch (e) {} };
-  const GOR = oku("gor", {}), gor = (ad) => { if (!GOR[ad]) { GOR[ad] = 1; yaz("gor", GOR); } };
+  const GOR = oku("gor", {}), BU = {}, gor = (ad) => { BU[ad] = 1; if (!GOR[ad]) { GOR[ad] = 1; yaz("gor", GOR); } };   // GOR: şimdiye kadar görülenler (kalıcı) · BU: bu ziyarette yapılanlar
   const sonra = (f, ms) => setTimeout(f, ms);
   const elNot = html(document.body, `<p class="iskele-not gezi-not"></p>`); let elZ = 0;
   const elYaz = (m, sure) => { elNot.textContent = m; elNot.classList.add("acik"); clearTimeout(elZ); elZ = sonra(() => elNot.classList.remove("acik"), sure || 3200); };
@@ -267,7 +270,11 @@
   function yerYaz(o) { const n = o.n; n.x = o.nx || o.x; n.y = o.ny || o.y; n.alan = o.alan || [o.x - 8, o.y - 24, o.x + 8, o.y + 1]; n.dur = o.dur || [[o.x + 17, o.y + 2], [o.x - 17, o.y + 2], [o.x, o.y + 11], [o.x, o.y - 10]].find((q) => GZ.yurunur(q[0], q[1])) || [o.x, o.y]; }
   // kasabalılar yapılanı fark eder: tutulan balık, atılan susam, indirilen kart, biten oyun, takılan aksesuar. Görev değil, yalnızca tepki: her biri gelişte bir kez, sıradaki cümlenin yerine söylenir
   const DENDI = {}, balikN = () => (oku("oyun-balik", {}).tur || []).length, depoN = () => oku("oyun-depo", {}).n || 0, parkurN = () => (oku("oyun-parkur", {}).bitti || []).filter(Boolean).length, kartN = () => oku("indi", []).length, takili = (a) => !!GZ.AKS[a];
-  const fark = (...liste) => () => { for (const [ad, kosul, m] of liste) if (!DENDI[ad] && kosul()) { DENDI[ad] = 1; return typeof m === "function" ? m() : m; } return null; };
+  // tepki: kasabalı yalnız BU ziyarette yapılanı fark eder. Koşulun sayfa açılırkenki değeri saklanır; söz ancak değer o günden sonra arttıysa söylenir
+  // (günler önce tutulan balık için "balık tutmuşsun" denmez). Her tepki ziyarette bir kez.
+  const ILK = {}, deger = (k) => { try { return +k() || 0; } catch (e) { return 0; } };
+  const fark = (...liste) => { sonra(() => { for (const [ad, kosul] of liste) ILK[ad] = deger(kosul); }, 0); return () => { for (const [ad, kosul, m] of liste) if (!DENDI[ad] && ad in ILK && deger(kosul) > ILK[ad]) { DENDI[ad] = 1; for (const [a2, k2] of liste) ILK[a2] = deger(k2); return typeof m === "function" ? m() : m; } return null; }; };   // söylenince listenin kalanı da bugünkü değere çekilir: aynı olay iki ayrı cümle getirmesin
+  GZ.tepkiIlk = () => ILK;
   function sozSoyle(o, m) { SOZ.k = o; SOZ.m = m; SOZ.t = 0; SOZ.sure = Math.max(3.6, 1.4 + m.length * .055); o.sus = SOZ.sure; }
   function konus(o) { sozSoyle(o, (o.fark && o.fark()) || o.soz[o.si++ % o.soz.length]); o.selamT = o.sabit ? 0 : 1.3; o.bak = o.otur || o.sabit ? 0 : bakYon(o); ses("pop"); gor("selam"); }
   function kisi(o) {
@@ -300,25 +307,25 @@
   function sandikEk(c, X, Y, yon, T, o, el) { if (o.mola) { const bx = X - 9, by = Y + 16; dk(c, bx, by + 7, 9, 1, "rgba(30,10,40,.3)"); dk(c, bx, by, 9, 7, K0); dk(c, bx + 1, by + 1, 7, 5, "#c8924f"); dk(c, bx + 1, by + 1, 7, 1, "#e2b272"); dk(c, bx + 2, by + 3, 5, 1, "#8a5a30"); dk(c, bx + 4, by + 1, 1, 5, "#8a5a30"); return; } if (el) return; const bx = yon === 1 ? X - 3 : yon === 2 ? X + 10 : X + 4, by = Y + 12; if (yon === 3) return; dk(c, bx, by, 9, 7, K0); dk(c, bx + 1, by + 1, 7, 5, "#c8924f"); dk(c, bx + 1, by + 1, 7, 1, "#e2b272"); dk(c, bx + 2, by + 3, 5, 1, "#8a5a30"); dk(c, bx + 4, by + 1, 1, 5, "#8a5a30"); }
   function kulaklikEk(c, X, Y, yon, T) { dk(c, X + 2, Y + 4, 2, 4, "#22C55E"); dk(c, X + 12, Y + 4, 2, 4, "#22C55E"); dk(c, X + 4, Y, 8, 1, "#22C55E"); if (!GZ.az()) { const p = (T * .45) % 1, nx = X + 15 + Math.round(p * 5), ny = Y + 1 - Math.round(p * 9); c.globalAlpha = 1 - p; dk(c, nx, ny, 1, 4, KREM); dk(c, nx - 2, ny + 3, 3, 2, KREM); c.globalAlpha = 1; } }
   const TEN = ["#f2c9a0", "#e0a878", "#c98a5c", "#f6d7b8"];
-  kisi({ id: "balikci", fark: fark(["b10", () => balikN() >= 10, "On türün onunu da tutmuşsun. Oltayı sana bırakıp ben seyredeyim."], ["b5", () => balikN() >= 5, () => "Defterde " + balikN() + " tür olmuş. Körfez seni sevdi."], ["b1", () => balikN() >= 1, "İlk balığı tutmuşsun. Gerisi sabır."], ["kova", () => bulunan.includes(5), "Gece balığını almış. Artık kovanın başından ayrılmaz."]), sozY: ["Yağmurda balık daha iyi vurur. Şapka da yetiyor."], x: 630, y: 413, sabit: 1, nr: 24, dur: [652, 411], s: { ten: TEN[1], sac: "#6a5a52", ust: "#3f6f8f", ustK: "#2f5670", alt: "#4a4032", sapka: "hasir", biyik: 1 }, ek: oltaEk,
+  kisi({ id: "balikci", fark: fark(["b10", () => balikN() >= 10, "On türün onunu da tutmuşsun. Oltayı sana bırakıp ben seyredeyim."], ["b5", () => balikN() >= 5, () => "Defterde " + balikN() + " tür olmuş. Körfez seni sevdi."], ["b1", () => balikN() >= 1, "İlk balığı tutmuşsun. Gerisi sabır."], ["byeni", () => balikN(), "Deftere yeni bir tür yazmışsın. Körfez bugün cömert."], ["kova", () => bulunan.includes(5), "Gece balığını almış. Artık kovanın başından ayrılmaz."]), sozY: ["Yağmurda balık daha iyi vurur. Şapka da yetiyor."], x: 630, y: 413, sabit: 1, nr: 24, dur: [652, 411], s: { ten: TEN[1], sac: "#6a5a52", ust: "#3f6f8f", ustK: "#2f5670", alt: "#4a4032", sapka: "hasir", biyik: 1 }, ek: oltaEk,
     soz: ["Kovadaki balık Gece'nin. Götürsene, seni bir yere götürür.", "Yandaki olta boş. Bir dene, acelesi yok.", "Oltayı atıp bekliyorum. En sevdiğim ders bu.", "Körfez bugün sakin. Acele eden yok."] });
   if (!GECEYARI) {
-    kisi({ id: "gevrekci", fark: fark(["marti", () => !!GOR.marti, "Vapurdaki martıları da doyurmuşsun. Körfezin haberi olmuş."], ["yem", () => !!GOR.yem, "Güvercinler doymuş, sağ ol. Bugün arabanın başından ayrılırlar belki."]), sozY: ["Yağmur yağınca herkes benim şemsiyenin altına geliyor."], x: 487, y: 311, sabit: 1, nx: 484, ny: 334, nr: 24, iy: -28, alan: [476, 272, 518, 327], dur: [467, 334], bakin: 2, s: { ten: TEN[0], sac: "#2a2026", ust: "#f4efe6", ustK: "#d8d0c4", alt: "#3a3550", sapka: "kasket", sapkaR: "#f4efe6", onluk: "#2f8f86", biyik: 1 },
+    kisi({ id: "gevrekci", fark: fark(["marti", () => !!BU.marti, "Vapurdaki martıları da doyurmuşsun. Körfezin haberi olmuş."], ["yem", () => !!BU.yem, "Güvercinler doymuş, sağ ol. Bugün arabanın başından ayrılırlar belki."]), sozY: ["Yağmur yağınca herkes benim şemsiyenin altına geliyor."], x: 487, y: 311, sabit: 1, nx: 484, ny: 334, nr: 24, iy: -28, alan: [476, 272, 518, 327], dur: [467, 334], bakin: 2, s: { ten: TEN[0], sac: "#2a2026", ust: "#f4efe6", ustK: "#d8d0c4", alt: "#3a3550", sapka: "kasket", sapkaR: "#f4efe6", onluk: "#2f8f86", biyik: 1 },
       soz: ["Gevrek benden. Al, susamını güvercinlere at.", "Elinde gevrekle vapura bin. Martılar bilir.", "Gevrek sıcak. Molada uğra.", "Güvercinler en sadık müşterim.", "Boyoz sabah biter. Erken kalkan yer."] });
-    kisi({ id: "okuyan", fark: fark(["s7", () => bulunan.length >= 7, "Yedi sayfayı da bulmuşsun. Benim kitaptan önce bitirdin."], ["canta", () => takili("canta"), "Çanta yeni mi? İçinde kart var gibi duruyor."], ["kart", () => kartN() > 0, "Kartlardan birini indirmişsin. Duvara as, işe yarıyor."], ["s1", () => bulunan.length >= 1, () => "Kayıp sayfalardan " + bulunan.length + " tanesini bulmuşsun. Gerisi de buralarda."]), sem: ["#FBFF0A", "#d9dc00"], sozY: ["Yağmur sesiyle okumak başka. Sayfa ıslanmasın yeter."], x: 449, y: 399, otur: 1, cy: 404, dur: [431, 410], s: { ten: TEN[3], sac: "#7a3e22", uzun: 1, ust: "#8B5CF6", ustK: "#6d44cf", alt: "#3a4a7a" }, ek: kitapEk,
+    kisi({ id: "okuyan", fark: fark(["s7", () => bulunan.length >= 7, "Yedi sayfayı da bulmuşsun. Benim kitaptan önce bitirdin."], ["canta", () => takili("canta"), "Çanta yeni mi? İçinde kart var gibi duruyor."], ["kart", () => kartN(), "Kartlardan birini indirmişsin. Duvara as, işe yarıyor."], ["s1", () => bulunan.length, () => "Kayıp sayfalardan " + bulunan.length + " tanesini bulmuşsun. Gerisi de buralarda."]), sem: ["#FBFF0A", "#d9dc00"], sozY: ["Yağmur sesiyle okumak başka. Sayfa ıslanmasın yeter."], x: 449, y: 399, otur: 1, cy: 404, dur: [431, 410], s: { ten: TEN[3], sac: "#7a3e22", uzun: 1, ust: "#8B5CF6", ustK: "#6d44cf", alt: "#3a4a7a" }, ek: kitapEk,
       soz: ["Şşş. Son sayfadayım.", "Bu bankta sayfalar daha hızlı dönüyor.", "Kütüphanedeki kartları gördün mü? Hepsi bedava."] });
-    kisi({ id: "hamal", fark: fark(["d8", () => depoN() >= 8, "Sekiz odayı da toplamışsın. Depo ilk kez bu kadar düzenli."], ["d1", () => depoN() >= 1, () => depoN() + " oda toplanmış. Elin alışmış, devam."]), sozY: ["Sandıklar ıslanmadan içeri girmeli."], x: 438, y: 209, yon: 1, bakin: 0, dur: [420, 212], s: { ten: TEN[2], sac: "#1d1416", ust: "#d9a23c", ustK: "#b8842a", alt: "#4a5568", sapka: "bere", sapkaR: "#3f6f8f" }, ek: sandikEk,
+    kisi({ id: "hamal", fark: fark(["d8", () => depoN() >= 8, "Sekiz odayı da toplamışsın. Depo ilk kez bu kadar düzenli."], ["d1", () => depoN(), () => depoN() + " oda toplanmış. Elin alışmış, devam."]), sozY: ["Sandıklar ıslanmadan içeri girmeli."], x: 438, y: 209, yon: 1, bakin: 0, dur: [420, 212], s: { ten: TEN[2], sac: "#1d1416", ust: "#d9a23c", ustK: "#b8842a", alt: "#4a5568", sapka: "bere", sapkaR: "#3f6f8f" }, ek: sandikEk,
       soz: ["Sandıklar karışmış. İçeride bir el lazım.", "İtince gidiyor, çekince gelmiyor. Bütün dert bu.", "Sekiz odayı bitirene Dükkan'da bir hediye saklıyorlar."] });
-    kisi({ id: "kosucu", fark: fark(["p3", () => parkurN() >= 3, "Üç bölümü de bitirmişsin. Yarın beraber koşalım."], ["p1", () => parkurN() >= 1, "Parkuru koşmuşsun. Düşmek sayılmaz, devam."]), sozY: ["Yağmurda parkur kaygan olur derler. Bence daha eğlenceli."], x: 82, y: 305, jimnastik: 1, s: { ten: TEN[0], sac: "#c98a2c", topuz: 1, ust: "#22C55E", ustK: "#179a48", alt: "#2a2732" },
+    kisi({ id: "kosucu", fark: fark(["p3", () => parkurN() >= 3, "Üç bölümü de bitirmişsin. Yarın beraber koşalım."], ["p1", () => parkurN(), "Parkuru koşmuşsun. Düşmek sayılmaz, devam."]), sozY: ["Yağmurda parkur kaygan olur derler. Bence daha eğlenceli."], x: 82, y: 305, jimnastik: 1, s: { ten: TEN[0], sac: "#c98a2c", topuz: 1, ust: "#22C55E", ustK: "#179a48", alt: "#2a2732" },
       soz: ["Çatılardan iskeleye kadar koştum. Sıra sende.", "Bayrağa dokun, parkur başlar.", "Düşersen son bayraktan devam. Kimse saymıyor.", "Üç bölümü bitirene Dükkan'da bir hediye varmış."] });
-    kisi({ id: "ogrenci", fark: fark(["atki", () => takili("atki"), "Atkı güzelmiş. Dükkan'dan mı?"], ["kart", () => kartN() > 0, "Kartı sen de indirmişsin. Ben ikincisini çıkarmaya gidiyorum."]), sem: ["#F21817", "#ff8d8c"], sozY: ["Şemsiyeyi unutmadım. Bu sefer."], yol: [[281, 206, 4, 3], [322, 347, 4.5, 3], [227, 365, 3, 3]], s: { ten: TEN[3], sac: "#3a2a22", ust: "#4aa8ff", ustK: "#2f86d8", alt: "#3a3550", canta: "#F59E0B" },
+    kisi({ id: "ogrenci", fark: fark(["atki", () => takili("atki"), "Atkı güzelmiş. Dükkan'dan mı?"], ["kart2", () => kartN(), "Kartı sen de indirmişsin. Ben ikincisini çıkarmaya gidiyorum."]), sem: ["#F21817", "#ff8d8c"], sozY: ["Şemsiyeyi unutmadım. Bu sefer."], yol: [[281, 206, 4, 3], [322, 347, 4.5, 3], [227, 365, 3, 3]], s: { ten: TEN[3], sac: "#3a2a22", ust: "#4aa8ff", ustK: "#2f86d8", alt: "#3a3550", canta: "#F59E0B" },
       soz: ["Kütüphaneye not çıkarmaya gidiyorum.", "Panoya baktın mı? İletişim orada.", "Dükkan'daki duvar kâğıtlarını aldın mı?"] });
   }
-  kisi({ id: "gezgin", fark: fark(["vapur", () => !!GOR.vapur, "Vapura binmişsin. Kasaba denizden bir başka, değil mi?"], ["afis", () => { try { return localStorage.getItem("tinko-afis") === GZ.vizyon()[0]; } catch (e) { return false; } }, "Afişe bakmışsın. Ben akşam seansına gidiyorum."]), sem: ["#22C55E", "#8be0a8"], sozY: ["Böyle havada en iyi yer Sinema."], yol: [[628, 365, 3.5, 3], [487, 336, 4.5, 3], [658, 206, 4, 3]], s: { ten: TEN[2], sac: "#1d1416", uzun: 1, ust: "#f4efe6", ustK: "#d8d0c4", alt: "#6d44cf", sapka: "bere", sapkaR: "#8B5CF6" },
+  kisi({ id: "gezgin", fark: fark(["vapur", () => !!BU.vapur, "Vapura binmişsin. Kasaba denizden bir başka, değil mi?"], ["afis", () => !!BU.afis, "Afişe bakmışsın. Ben akşam seansına gidiyorum."]), sem: ["#22C55E", "#8be0a8"], sozY: ["Böyle havada en iyi yer Sinema."], yol: [[628, 365, 3.5, 3], [487, 336, 4.5, 3], [658, 206, 4, 3]], s: { ten: TEN[2], sac: "#1d1416", uzun: 1, ust: "#f4efe6", ustK: "#d8d0c4", alt: "#6d44cf", sapka: "bere", sapkaR: "#8B5CF6" },
     soz: ["Sinemada bu akşam yeni video varmış.", "Arcade'e bir el atıp geliyorum.", "Gevreği sıcakken almak lazım."] });
   kisi({ id: "arkadas1", fark: fark(["kulak", () => takili("kulaklik"), "Kulaklık! Sonunda beni anlayan biri."]), sem: ["#4aa8ff", "#bfe3f2"], sozY: ["Yağmur yağıyor ama şarkı bitmedi."], x: 689, y: 239, otur: 1, cy: 244, dur: [671, 250], s: { ten: TEN[1], sac: "#2a2026", ust: "#3a3550", ustK: "#2a2540", alt: "#8a8170" }, ek: kulaklikEk,
     soz: ["Kule'deki sayaçla çalışıyorum. Molam bu.", "Bu şarkı bitince kalkacağım. Söz."] });
-  kisi({ id: "arkadas2", fark: fark(["kulak", () => takili("kulaklik"), "Sen de mi kulaklık taktın? Yalnız kaldım."], ["gece", () => !!GOR.gece, "Gece sana kendini sevdirmiş. Bize yüz vermiyor."]), sozY: ["Islandım. O hâlâ 'bu şarkı bitince' diyor."], x: 722, y: 248, yon: 1, bakin: 0, s: { ten: TEN[0], sac: "#b0522a", topuz: 1, ust: "#f2a0b8", ustK: "#d87f9c", alt: "#3a4a7a" },
+  kisi({ id: "arkadas2", fark: fark(["kulak2", () => takili("kulaklik"), "Sen de mi kulaklık taktın? Yalnız kaldım."], ["gece", () => !!BU.gece, "Gece sana kendini sevdirmiş. Bize yüz vermiyor."]), sozY: ["Islandım. O hâlâ 'bu şarkı bitince' diyor."], x: 722, y: 248, yon: 1, bakin: 0, s: { ten: TEN[0], sac: "#b0522a", topuz: 1, ust: "#f2a0b8", ustK: "#d87f9c", alt: "#3a4a7a" },
     soz: ["On dakikadır 'bu şarkı bitince' diyor.", "Akşam Sinema'ya gidelim diyorum, duymuyor."] });
   GUN.push((dt, T) => {
     for (const o of KISI) {
@@ -420,7 +427,7 @@
       if (afisId && afisGor !== afisId) { dk(c, FX - 26, TY - 9, 21, 11, K0); dk(c, FX - 25, TY - 8, 19, 9, SARI); c.fillStyle = K0; c.fillText("YENİ", FX - 24, TY - 8); }
     } });
     NESNE.push({ id: "afis", x: FX, y: FY + 6, r: 19, ry: 8, iy: -4, ad: "AFİŞ", alan: [FX - 23, TY, FX + 23, FY], dur: [FX, FY + 6], ne: () => {
-      const v = GZ.vizyon(); if (!v) return; afisGor = v[0]; yaz("afis", v[0]);
+      const v = GZ.vizyon(); if (!v) return; afisGor = v[0]; yaz("afis", v[0]); BU.afis = 1;
       kartAc(`<small>SİNEMADA ŞİMDİ</small><img class="sk-afis" alt="" width="320" height="180"><p class="sk-ad"></p><a class="sk-d" target="_blank" rel="noopener">YouTube'da izle</a><button data-sk>Kapat</button>`);
       kagit.querySelector("img").src = "https://i.ytimg.com/vi/" + v[0] + "/mqdefault.jpg"; kagit.querySelector(".sk-ad").textContent = v[1];
       const a = kagit.querySelector("a.sk-d"); a.href = "https://youtu.be/" + v[0]; a.addEventListener("click", () => sonra(kartKapat, 60)); GZ.kilitA = () => { a.click(); kartKapat(); };
@@ -487,10 +494,7 @@
   GZ.bosSu = () => (P.y > 396 || (P.x < 124 && P.y < 215) ? 0 : P.x < 150 && P.y > 225 ? 1 : -1);
   GZ.bosIsir = () => gevrek > 0 && !ATIS && !balik;
 
-  // ---------- kasabanın sesi: kıyıda dalga, çeşmenin yanında su. Kısık; ses kapalıysa çalmaz, içeride ve oyunda motor susturur ----------
-  { let ortT = 9; const kis = (v) => Math.max(0, Math.min(1, v));
-    GZ.ortamGuc = () => { const dz = Math.max(kis((P.y - 350) / 64), kis((190 - P.x) / 70) * (P.y > 240 ? 1 : .6)), cs = kis(1 - (Math.hypot(P.x - 397, P.y - 303) - 16) / 72); return [.19 * dz * dz, .09 * cs * cs]; };   // ölçüm (_ses_olc.cjs): rıhtımda dalga ~-34 dBFS, çeşmenin dibinde ~-37 dBFS; yağmur uğultusu -32,5
-    GUN.push((dt) => { if ((ortT += dt) < .2) return; ortT = 0; const g = GZ.ortamGuc(); GZ.ortam("deniz", g[0]); GZ.ortam("cesme", g[1]); }); }
+
 
   // ---------- körfez: iki martı ve uzakta bir yelkenli ----------
   CIZ.push({ y: -9e8, ciz: (c, T) => {
