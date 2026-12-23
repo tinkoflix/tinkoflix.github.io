@@ -549,7 +549,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const hResim = document.createElement("picture"), hAvif = document.createElement("source"); hAvif.type = "image/avif"; hAvif.srcset = "gorsel/kasaba2b.avif"; hResim.append(hAvif, hImg);
   // kasabanın görseli ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
   // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
-  const SURUM = "34"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  const SURUM = "35"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
   hImg.onerror = () => { if (hAvif.parentNode) { hAvif.remove(); return; } if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
   const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
@@ -574,6 +574,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     }, 120);
   }
   function tabelaCiz(c, ad, ox, y, r) { c.font = "10px Jersey, monospace"; const w = Math.ceil(c.measureText(ad).width) + 12, x = Math.round(ox - w / 2); dk(c, x - 1, y - 1, w + 2, 12, KOYU); dk(c, x, y, w, 10, "#fff8e8"); dk(c, x + 2, y + 3, 4, 4, r); c.fillStyle = KOYU; c.textBaseline = "top"; c.fillText(ad, x + 8, y); }
+  function tabelalar(c) { for (const b in AD2) tabelaCiz(c, AD2[b], KAPI2[b][0], KAPI2[b][1] - (b === "dukkan" ? 62 : 52), RENK[b] || "#7b6a94"); c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
   function tinkoCiz(c, x, y, yon, kare) {   // x, y: ayakların ortası; yon 0 aşağı, 1 sol, 2 sağ, 3 yukarı; kare 0 durur, 1-2 yürür
     const X = Math.round(x) - 8, Y = Math.round(y) - 23, z = kare ? -1 : 0, K = "#1d1416", R = "#F21817", S = "#2a2732";
     dk(c, X + 3, Y + 22, 10, 2, "rgba(30,10,40,.35)");
@@ -690,7 +691,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const G = { x: 432, y: 374, takip: false, yuru: false, yon: -1, faz: 0 }, BACA = [[245, 46], [353, 46], [481, 68]], iskeleNot = html(document.body, `<p class="iskele-not">Buraya kadar yürüdüysen, mola hak ettin.</p>`);
   // kancalar: kasaba.js (ilk "OYNA"da yüklenir) nesneleri, sayfaları, Gece'yi ve mini oyunları buraya takar
   const NESNE = [], GZ = { P, G, tus, kolV, padV, NESNE, CIZ: [], UST: [], GUN: [], lamba: LAMBA.map(() => 0), kilit: false, kilitA: null, kilitTik: null, dur: false, surum: SURUM, oyun: null, oyunKapat: null, ozelCiz: null, odak: null, esc: null, olay: () => {},
-    HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), vizyon: () => VZ, pUst: null, bos: null, bosSu: null, bosIsir: null, bosT: (v) => (v == null ? bosT : (bosT = v)), tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, sabit, hud: gezHud, kolEl: kol, kaba, git,
+    HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), vizyon: () => VZ, pUst: null, bos: null, bosSu: null, bosIsir: null, bosT: (v) => (v == null ? bosT : (bosT = v)), tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, harita: null, tabelalar, odul: (a) => !!ODUL[a][1](), sabit, hud: gezHud, kolEl: kol, kaba, git,
     kediCiz: (c, x, y, T, yon, yuru) => { const e = [G.yon, G.yuru, G.faz, G.uyanik, G.hal]; G.yon = yon || 1; G.yuru = !!yuru; G.faz = T * 10; G.uyanik = true; G.hal = null; kediCiz(c, x, y, T); G.yon = e[0]; G.yuru = e[1]; G.faz = e[2]; G.uyanik = e[3]; G.hal = e[4]; },
     iletAc: (a) => iletAc(a), gir: (k) => geziGir(k), kapiK, adim: () => (adim ? adim.k : iceri ? "+" + iceri : null), cik: () => geziCik(), kollu: () => kollu, az: () => azHareket, gezi: () => gezi, kapi: () => yakin, yakin: () => yakin || yakinN, kam: () => [kx, ky, gW, gH, olcek], vp: () => [vw, vh],
     engel: (r) => { ENG.push(r); izgaraKur(); },
@@ -796,10 +797,9 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     const c = dc, T = t / 1000; c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingEnabled = false;
     const od = GZ.odak ? GZ.odak() : P; kx = Math.round(gW >= HW ? (HW - gW) / 2 : Math.max(0, Math.min(HW - gW, od.x - gW / 2))); ky = Math.round(gH >= HH ? (HH - gH) / 2 : Math.max(0, Math.min(HH - gH, od.y - 12 - gH * .52)));
     dk(c, 0, 0, gW, gH, "#14224a"); if (!hazirImg) return;
-    c.save(); c.translate(-kx, -ky); c.drawImage(hImg, 0, 0, 768, 512);
+    c.save(); c.translate(-kx, -ky); c.drawImage(GZ.harita || hImg, 0, 0, 768, 512);   // GZ.harita: gizli noir görünümü (kasaba.js)
     // tabelalar
-    for (const b in AD2) tabelaCiz(c, AD2[b], KAPI2[b][0], KAPI2[b][1] - (b === "dukkan" ? 62 : 52), RENK[b] || "#7b6a94");
-    c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278);
+    GZ.tabelalar(c);
     kapiCiz(c);
     // su pırıltısı, çeşme
     const ft = Math.floor(T * 2.5); for (let y = Math.max(224, (ky >> 4) << 4); y < Math.min(HH, ky + gH); y += 16) for (let x = (kx >> 4) << 4; x < Math.min(HW, kx + gW); x += 16) { const s = sacma(x, y), px = x + (s % 12), py = y + ((s >> 4) % 12); if ((s + ft) % 5 === 0 && deniz(px, py) && deniz(px + 6, py)) dk(c, px, py, 3 + (s % 4), 1, (s + ft) % 10 ? "rgba(255,214,150,.55)" : "rgba(255,255,255,.7)"); }
@@ -810,7 +810,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     if (G.y < P.y) kediCiz(c, G.x, G.y, T);
     if (GZ.ozelCiz) GZ.ozelCiz(c, T); else if (!iceri) { const bh = bosHal(); if (adim) c.globalAlpha = Math.max(0, 1 - Math.max(0, adim.t / .34 - .35) / .65); tinkoTam(c, P.x, P.y, bh ? bh.yon : P.yon, P.yuru ? 1 + (Math.floor(P.faz) % 2) : 0); if (bh && bh.kirp) kirpCiz(c, bh.yon); if (GZ.pUst) GZ.pUst(c, T); c.globalAlpha = 1; }
     if (G.y >= P.y) kediCiz(c, G.x, G.y, T);
-    for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
+    for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(GZ.harita || hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
     if (P.y < 352 && P.x > 580 && P.x < 716) { c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
     for (const o of GZ.CIZ) if (o.y > P.y) { try { o.ciz(c, T); } catch (e) { hataYaz(e); } }
     c.globalCompositeOperation = "lighter"; LAMBA.forEach(([x, y], i) => { const ly = GZ.lamba[i]; c.globalAlpha = (.1 + .05 * Math.sin(T * 2.6 + i * 1.7)) * (1 + ly * 1.5); c.fillStyle = "#ffb04a"; c.beginPath(); c.arc(x, y - 40, 15 + ly * 8, 0, 7); c.fill(); }); c.globalAlpha = 1;

@@ -917,6 +917,7 @@ html.oyunda .dunya{visibility:hidden}
 .sk-kagit .aks-sec button[disabled] b{opacity:.55}.sk-kagit .aks-sec button[disabled] i{font:600 13px/1.25 Nunito,sans-serif;letter-spacing:0;opacity:.8;max-width:150px}
 .sk-kagit em{display:block;font:600 13px/1.35 Nunito,sans-serif;font-style:normal;opacity:.62;margin:0 0 14px}
 .sk-afis{display:block;width:100%;height:auto;aspect-ratio:16/9;border:3px solid #1b1035;background:#1b1035;margin-top:12px}
+.sk-kagit em.sk-gizli{font-size:16px;font-weight:700;opacity:.85;color:#a30f0f}
 .sk-kagit p.sk-ad{font-size:25px;line-height:35px;margin:9px 0 16px}
 .sk-kagit a.sk-d{display:inline-block;font:400 19px/1 Jersey,monospace;letter-spacing:.1em;background:#F21817;color:#fff;padding:10px 16px 8px;text-decoration:none}
 .sk-kagit a.sk-d:hover{background:#1b1035}

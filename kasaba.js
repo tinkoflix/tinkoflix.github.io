@@ -5,7 +5,7 @@
   "use strict";
   const GZ = window.Inis && window.Inis.gz; if (!GZ || GZ.kasaba) return;
   // inis.js ile aynı yayından mı? (inis_sablon.js: SURUM). Tutmazsa kurulmaz: eski motorla yeni kasaba karışıp kasabayı dondurmasın. Sayfa yenilenince ikisi de yeni gelir.
-  if (GZ.surum !== "34") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
+  if (GZ.surum !== "35") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
   GZ.kasaba = true;
   const { P, G, dk, ses, nota, hisirti, bildir, html, NESNE, CIZ, UST, GUN, LAMBA, BANK, hImg } = GZ, D = document.documentElement;
   const KOYU = "#2a1838", SARI = "#FBFF0A", KIRMIZI = "#F21817", KREM = "#fff8e8";
@@ -47,6 +47,8 @@
     for (const h of HALKA) { const r = 2 + Math.round(h.t * 6); c.globalAlpha = 1 - h.t; dk(c, h.x - r, h.y, 2, 1, "#fff"); dk(c, h.x + r - 1, h.y, 2, 1, "#fff"); dk(c, h.x, h.y - Math.ceil(r / 2), 1, 1, "#fff"); dk(c, h.x, h.y + Math.ceil(r / 2), 1, 1, "#fff"); c.globalAlpha = 1; }
   });
 
+  const NOIR = { sec: oku("noir", null), acik: false, t: -1, g: null, soz: null, kart: false, ilk: false, yeni: 0 }; if (NOIR.sec !== 0 && NOIR.sec !== 1) NOIR.sec = null;   // gizli noir görünümü (aşağıda)
+
   // ---------- lambalar: A ile yak; dokuzu da yanınca yedinci sayfa çıkar ----------
   const TON = [392, 440, 523, 587, 659, 784, 880, 1047, 1175], yanik = LAMBA.map(() => false);
   function lambaYak(i) {
@@ -75,10 +77,10 @@
   const SU = new Image(); SU.src = "gorsel/iskele_su.webp";   // vapur gidince iskelenin önünde kalan su (konsept_inis/iskele_su.cjs üretir)
   CIZ.push({ y: -1e9, ciz: (c, T) => {
     if (V.t < 0) return; const ox = Math.round(V.ox), yol = ox || Math.round(V.oy), oy = Math.round(V.oy) + (yol ? Math.round(Math.sin(T * 2.4) * .8) : 0);
-    if (yol) { if (SU.complete && SU.naturalWidth) c.drawImage(SU, 0, 322, 98, 58); else { c.drawImage(hImg, 8, 760, 176, 80, 4, 337, 88, 40); c.drawImage(hImg, 24, 652, 24, 26, 41, 326, 12, 13); }
+    if (yol) { if (SU.complete && SU.naturalWidth) c.drawImage(NOIR.acik ? NOIR.g[1] : SU, 0, 322, 98, 58); else { c.drawImage(hImg, 8, 760, 176, 80, 4, 337, 88, 40); c.drawImage(hImg, 24, 652, 24, 26, 41, 326, 12, 13); }
       const hiz = V.t > 3.2 && V.t < 6.6 ? 1 : V.t > 7.5 && V.t < 10.9 ? -1 : 0; if (hiz) for (let k = 0; k < 5; k++) { const q = (T * 1.6 + k / 5) % 1; c.globalAlpha = .6 * (1 - q); dk(c, Math.round(hiz > 0 ? VB[0] + ox - 2 - q * 26 : VB[0] + ox + VB[2] + 2 + q * 26), VB[1] + oy + 31 + (k % 3), 4, 1, "#fff"); } c.globalAlpha = 1; }
     c.save(); c.beginPath(); for (const r of VSIL) c.rect(r[0] + ox, r[1] + oy, r[2], r[3]); c.clip();   // yalnız geminin kendisi: çevresindeki su taşınmaz
-    c.drawImage(hImg, 8, 652, 176, 100, 4 + ox, 326 + oy, 88, 50); c.restore();
+    c.drawImage(GZ.harita || hImg, 8, 652, 176, 100, 4 + ox, 326 + oy, 88, 50); c.restore();
     const tx = VB[0] + ox + 74, ty = VB[1] + oy + 19, zp = V.t < .35 ? Math.round(Math.sin(V.t / .35 * Math.PI) * 5) : 0;
     c.save(); c.beginPath(); c.rect(tx - 10, ty - 34, 20, 30); c.clip(); GZ.tinkoCiz(c, tx, ty - zp, V.t > 7.5 && V.t < 13.4 ? 1 : 2, 0); c.restore();
     for (let k = 0; k < 3; k++) { const q = (T * .5 + k / 3) % 1; c.globalAlpha = .5 * (1 - q); const b = 2 + Math.round(q * 3); dk(c, Math.round(VC[0] + ox + 3 + Math.sin(q * 5 + k) * 2 - (yol ? q * 6 : 0)), Math.round(VC[1] + oy - 3 - q * 16), b, b, "#f4e8ee"); } c.globalAlpha = 1;
@@ -150,19 +152,19 @@
   let onceA = null, kartT = 0;   // kartT: A düğmesine dokunuşun ardından gelen tıklama, yeni açılan kartın zeminine düşüp onu kapatmasın
   function kartAc(icerik) { kartT = performance.now(); if (kart.hidden) onceA = [GZ.kilitA, GZ.kilitTik]; GZ.kilitTik = null; kagit.innerHTML = icerik; kagit.style.animation = "none"; void kagit.offsetWidth; kagit.style.animation = ""; kart.hidden = false; GZ.dur = true; GZ.kilitA = kartKapat; GZ.esc = () => { if (kart.hidden) return false; kartKapat(); return true; }; }
   function kartKapat() {
-    if (kart.hidden) return; kart.hidden = true; GZ.dur = false; GZ.kilitA = onceA ? onceA[0] : null; GZ.kilitTik = onceA ? onceA[1] : null; ses("tik");
+    if (kart.hidden) return; if (NOIR.kart) { NOIR.kart = false; noirSec(true, true); } kart.hidden = true; GZ.dur = false; GZ.kilitA = onceA ? onceA[0] : null; GZ.kilitTik = onceA ? onceA[1] : null; ses("tik");
     if (bulunan.length === 7 && !GOR.tamam) { gor("tamam"); try { dispatchEvent(new Event("tinko-gizli")); } catch (e) {} ses("dogru");
-      kartAc(`<small>DEFTER TAMAM</small><p>Yedi sayfa da sende. Dükkan'da seni bir hediye bekliyor: gizli duvar kâğıdı.</p>${noktalar(-1)}<button data-skd>Dükkan'a git</button><button data-sk>Sonra</button>`); }
+      kartAc(`<small>DEFTER TAMAM</small><p>Yedi sayfa da sende. Dükkan'da seni bir hediye bekliyor: gizli duvar kâğıdı.</p>${noktalar(-1)}${noirSatir()}<button data-skd>Dükkan'a git</button><button data-sk>Sonra</button>`); }
   }
   function sayfaAl(i) {
     bulunan.push(i); yaz("sayfa", bulunan); chipYaz(); hisirti(1800, 600, .18, .05); ses("sec");
     kartAc(`<small>KAYIP SAYFA ${bulunan.length} / 7</small><p></p>${noktalar(i)}<button data-sk>Deftere koy</button>`); kagit.querySelector("p").textContent = SAYFA[i][2];
   }
   function defterAc() {
-    kartAc(`<small>DEFTER · ${bulunan.length} / 7 SAYFA</small><ol>${SAYFA.map((s, i) => bulunan.includes(i) ? "<li></li>" : `<li class="yok"></li>`).join("")}</ol><button data-sk>Kapat</button>`);
+    kartAc(`<small>DEFTER · ${bulunan.length} / 7 SAYFA</small><ol>${SAYFA.map((s, i) => bulunan.includes(i) ? "<li></li>" : `<li class="yok"></li>`).join("")}</ol>${noirSatir()}${noirVar() ? `<button data-noir>${NOIR.sec ? "Renkli kasaba" : "Noir kasaba"}</button>` : ""}<button data-sk>Kapat</button>`);
     kagit.querySelectorAll("li").forEach((li, i) => (li.textContent = bulunan.includes(i) ? SAYFA[i][2] : SAYFA[i][3]));
   }
-  kart.addEventListener("click", (e) => { if (e.target.closest("[data-skd]")) { kart.hidden = true; GZ.dur = false; GZ.kilitA = null; return GZ.gir("dukkan"); } if (e.target === kart && performance.now() - kartT < 500) return; if (e.target === kart || e.target.closest("[data-sk]")) kartKapat(); });
+  kart.addEventListener("click", (e) => { if (e.target.closest("[data-noir]")) { const y = !NOIR.sec; kartKapat(); return noirSec(y); } if (e.target.closest("[data-skd]")) { kart.hidden = true; GZ.dur = false; GZ.kilitA = null; return GZ.gir("dukkan"); } if (e.target === kart && performance.now() - kartT < 500) return; if (e.target === kart || e.target.closest("[data-sk]")) kartKapat(); });
   chip.addEventListener("click", () => { if (kart.hidden) defterAc(); });
   GUN.push((dt) => {
     for (let i = 0; i < 7; i++) if (cikis[i] > 0) cikis[i] = Math.max(0, cikis[i] - dt * 2.2);
@@ -265,7 +267,7 @@
     if (yon === 0) { if (kirp) { dk(c, X + 5, hy + 7, 2, 1, K0); dk(c, X + 9, hy + 7, 2, 1, K0); } else { dk(c, X + 5, hy + 6, 2, 2, K0); dk(c, X + 9, hy + 6, 2, 2, K0); } dk(c, X + 7, hy + 9, 2, 1, s.biyik ? s.sac : "#b86a50"); if (s.biyik) dk(c, X + 6, hy + 8, 4, 1, s.sac); }
     else if (yan) { dk(c, sg ? X + 10 : X + 4, hy + (kirp ? 7 : 6), 2, kirp ? 1 : 2, K0); if (s.biyik) dk(c, sg ? X + 10 : X + 3, hy + 8, 3, 1, s.sac); }
   }
-  function ortCiz(c, x, y) { for (const o of ORT) if (y < o[4] && x + 9 > o[0] && x - 9 < o[0] + o[2] && y > o[1] && y - 26 < o[1] + o[3]) c.drawImage(hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]); }   // lambanın, saksının arkasından geçen kasabalı da örtülür
+  function ortCiz(c, x, y) { for (const o of ORT) if (y < o[4] && x + 9 > o[0] && x - 9 < o[0] + o[2] && y > o[1] && y - 26 < o[1] + o[3]) c.drawImage(GZ.harita || hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]); }   // lambanın, saksının arkasından geçen kasabalı da örtülür
   const bakYon = (o) => { const dx = P.x - o.x, dy = P.y - o.y; return Math.abs(dx) > Math.abs(dy) * .9 ? (dx < 0 ? 1 : 2) : dy < 0 ? 3 : 0; };
   function yerYaz(o) { const n = o.n; n.x = o.nx || o.x; n.y = o.ny || o.y; n.alan = o.alan || [o.x - 8, o.y - 24, o.x + 8, o.y + 1]; n.dur = o.dur || [[o.x + 17, o.y + 2], [o.x - 17, o.y + 2], [o.x, o.y + 11], [o.x, o.y - 10]].find((q) => GZ.yurunur(q[0], q[1])) || [o.x, o.y]; }
   // kasabalılar yapılanı fark eder: tutulan balık, atılan susam, indirilen kart, biten oyun, takılan aksesuar. Görev değil, yalnızca tepki: her biri gelişte bir kez, sıradaki cümlenin yerine söylenir
@@ -312,7 +314,7 @@
   if (!GECEYARI) {
     kisi({ id: "gevrekci", fark: fark(["marti", () => !!BU.marti, "Vapurdaki martıları da doyurmuşsun. Körfezin haberi olmuş."], ["yem", () => !!BU.yem, "Güvercinler doymuş, sağ ol. Bugün arabanın başından ayrılırlar belki."]), sozY: ["Yağmur yağınca herkes benim şemsiyenin altına geliyor."], x: 487, y: 311, sabit: 1, nx: 484, ny: 334, nr: 24, iy: -28, alan: [476, 272, 518, 327], dur: [467, 334], bakin: 2, s: { ten: TEN[0], sac: "#2a2026", ust: "#f4efe6", ustK: "#d8d0c4", alt: "#3a3550", sapka: "kasket", sapkaR: "#f4efe6", onluk: "#2f8f86", biyik: 1 },
       soz: ["Gevrek benden. Al, susamını güvercinlere at.", "Elinde gevrekle vapura bin. Martılar bilir.", "Gevrek sıcak. Molada uğra.", "Güvercinler en sadık müşterim.", "Boyoz sabah biter. Erken kalkan yer."] });
-    kisi({ id: "okuyan", fark: fark(["s7", () => bulunan.length >= 7, "Yedi sayfayı da bulmuşsun. Benim kitaptan önce bitirdin."], ["canta", () => takili("canta"), "Çanta yeni mi? İçinde kart var gibi duruyor."], ["kart", () => kartN(), "Kartlardan birini indirmişsin. Duvara as, işe yarıyor."], ["s1", () => bulunan.length, () => "Kayıp sayfalardan " + bulunan.length + " tanesini bulmuşsun. Gerisi de buralarda."]), sem: ["#FBFF0A", "#d9dc00"], sozY: ["Yağmur sesiyle okumak başka. Sayfa ıslanmasın yeter."], x: 449, y: 399, otur: 1, cy: 404, dur: [431, 410], s: { ten: TEN[3], sac: "#7a3e22", uzun: 1, ust: "#8B5CF6", ustK: "#6d44cf", alt: "#3a4a7a" }, ek: kitapEk,
+    kisi({ id: "okuyan", fark: fark(["noir", () => NOIR.yeni, "Işıkları sen mi kıstın? Olsun, lamba yakın. Böyle daha havalı."], ["s7", () => bulunan.length >= 7, "Yedi sayfayı da bulmuşsun. Benim kitaptan önce bitirdin."], ["canta", () => takili("canta"), "Çanta yeni mi? İçinde kart var gibi duruyor."], ["kart", () => kartN(), "Kartlardan birini indirmişsin. Duvara as, işe yarıyor."], ["s1", () => bulunan.length, () => "Kayıp sayfalardan " + bulunan.length + " tanesini bulmuşsun. Gerisi de buralarda."]), sem: ["#FBFF0A", "#d9dc00"], sozY: ["Yağmur sesiyle okumak başka. Sayfa ıslanmasın yeter."], x: 449, y: 399, otur: 1, cy: 404, dur: [431, 410], s: { ten: TEN[3], sac: "#7a3e22", uzun: 1, ust: "#8B5CF6", ustK: "#6d44cf", alt: "#3a4a7a" }, ek: kitapEk,
       soz: ["Şşş. Son sayfadayım.", "Bu bankta sayfalar daha hızlı dönüyor.", "Kütüphanedeki kartları gördün mü? Hepsi bedava."] });
     kisi({ id: "hamal", fark: fark(["d8", () => depoN() >= 8, "Sekiz odayı da toplamışsın. Depo ilk kez bu kadar düzenli."], ["d1", () => depoN(), () => depoN() + " oda toplanmış. Elin alışmış, devam."]), sozY: ["Sandıklar ıslanmadan içeri girmeli."], x: 438, y: 209, yon: 1, bakin: 0, dur: [420, 212], s: { ten: TEN[2], sac: "#1d1416", ust: "#d9a23c", ustK: "#b8842a", alt: "#4a5568", sapka: "bere", sapkaR: "#3f6f8f" }, ek: sandikEk,
       soz: ["Sandıklar karışmış. İçeride bir el lazım.", "İtince gidiyor, çekince gelmiyor. Bütün dert bu.", "Sekiz odayı bitirene Dükkan'da bir hediye saklıyorlar."] });
@@ -514,7 +516,7 @@
       if (!GZ.az()) { const p = (T * .9 + i * .31) % 1, r = 1 + Math.round(p * (w - 3)), hx = x + ((GZ.sacma(i, Math.floor(T * .9 + i * .31)) % 7) - 3); c.globalAlpha = .5 * (1 - p); dk(c, hx - r, y + 1, 2, 1, "#fff"); dk(c, hx + r - 1, y + 1, 2, 1, "#fff"); c.globalAlpha = 1; } } } });
     UST.unshift((c, T) => {
       const k = GZ.kam(), az = GZ.az(), W = k[2] + 30, H = k[3] + 20, n = Math.round(k[2] * k[3] / (az ? 2400 : 640));
-      c.fillStyle = "rgba(30,36,92,.3)"; c.fillRect(k[0], k[1], k[2], k[3]); c.fillStyle = DAMLA;
+      c.fillStyle = NOIR.acik ? "rgba(12,10,20,.2)" : "rgba(30,36,92,.3)"; c.fillRect(k[0], k[1], k[2], k[3]); c.fillStyle = DAMLA;
       for (let i = 0; i < n; i++) { const q = GZ.sacma(i, 11), q2 = GZ.sacma(i, 23), x = k[0] + Math.round((((q * 13.7 - T * 38) % W) + W) % W) - 15, y = k[1] + Math.round((q2 * 7.3 + T * (250 + (q % 90))) % H) - 10; c.fillRect(x, y, 1, 3); c.fillRect(x - 1, y + 3, 1, 3); }
       if (!az) for (let j = 0; j < 18; j++) { const f = Math.floor(T * 6 + j * .37), x = k[0] + Math.round(GZ.sacma(j, f) / 1000 * k[2]), y = k[1] + Math.round(GZ.sacma(f, j + 40) / 1000 * k[3]); if (GZ.deniz(x, y)) dk(c, x - 2, y, 5, 1, "rgba(255,255,255,.32)"); else { dk(c, x - 1, y, 3, 1, "rgba(230,240,255,.45)"); dk(c, x, y - 1, 1, 1, "rgba(230,240,255,.45)"); } }
     });
@@ -536,6 +538,40 @@
     GZ.pUst = (c) => semsiye(c, Math.round(P.x) - 8, Math.round(P.y) - 23 + (P.yuru ? -1 : 0), KREM, KIRMIZI);
     GUN.push((dt) => { if ((ugT += dt) < .8) return; ugT = 0; GZ.ugultu(!GZ.oyun); if (!GOR.yagmur) { gor("yagmur"); bildir("Bugün kasabada yağmur var. Şemsiyeler çıkmış."); } });
   }
+
+  // ---------- kırmızı noir: yedi sayfa, Depo'nun sekiz odası ve Parkur'un üç bölümü bitince açılan gizli görünüm. Yerleşim aynı, yalnız renk ve ışık değişir ----------
+  // Görseller (noir_yap.cjs) yalnız açan kişiye iner. Seçim cihazda durur: tinko-noir yok = daha açılmadı, 1 = noir, 0 = renkli. Defterden değiştirilir.
+  function noirVar() { return NOIR.sec !== null; }
+  function noirSatir() { return noirVar() ? "" : `<em class="sk-gizli">Hepsi bitince kasabanın gizli hali açılır: sayfalar ${bulunan.length}/7 · Depo ${Math.min(8, depoN())}/8 · Parkur ${Math.min(3, parkurN())}/3</em>`; }
+  function noirYukle() {
+    if (!NOIR.soz) { NOIR.soz = Promise.all(["noir", "noir_su", "noir_carp", "noir_isik"].map((ad) => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = "gorsel/" + ad + ".webp"; }))).then((g) => (NOIR.g = g)); NOIR.soz.catch(() => { NOIR.soz = null; }); }
+    return NOIR.soz;
+  }
+  function noirKoy(ac) { NOIR.acik = ac; GZ.harita = ac ? NOIR.g[0] : null; D.classList.toggle("noir", ac); }
+  function noirSec(ac, ilk) {   // ışıklar söner, kasaba öbür haliyle geri gelir
+    NOIR.sec = ac ? 1 : 0; yaz("noir", NOIR.sec); if (ilk) NOIR.yeni = 1;
+    const gec = () => { if (NOIR.acik === !!NOIR.sec) return; if (GZ.az() || !GZ.gezi()) { noirKoy(!!NOIR.sec); if (ilk) bildir("Eski haline defterden dönebilirsin."); return; } NOIR.t = 0; NOIR.ilk = ilk; ses("kapat"); nota(110, 55, .5, "triangle", .07); };
+    if (!ac) return gec(); noirYukle().then(gec, () => bildir("Noir görünümü yüklenemedi. Bağlantına bakıp defterden tekrar dene."));
+  }
+  let noirBek = 0;
+  GUN.push((dt) => {
+    if (NOIR.t >= 0) { NOIR.t += dt; if (NOIR.t > .62 && NOIR.acik !== !!NOIR.sec) { noirKoy(!!NOIR.sec); [196, 294, 392].forEach((f, q) => nota(f, f, .3, "triangle", .05, .25 + q * .12)); }
+      if (NOIR.t > 1.7) { NOIR.t = -1; if (NOIR.ilk) { NOIR.ilk = false; bildir("Eski haline defterden dönebilirsin."); } } }
+    if (noirVar() || !kart.hidden || ogr || SOZ.k || V.t >= 0 || GZ.kilit || gDurum || !["sayfa", "depo", "parkur"].every(GZ.odul)) { noirBek = 0; return; }
+    if (!noirBek) noirYukle().catch(() => {}); if ((noirBek += dt) < 2.4) return; noirBek = 0; ses("dogru");
+    kartAc(`<small>HEPSİ TAMAM</small><p>Yedi sayfa, sekiz oda, üç bölüm. Kasabanın bir de gizli hali var, o da artık senin.</p>${noktalar(-1)}<button data-sk>Işıkları kıs</button>`); NOIR.kart = true;
+  });
+  const nTuval = document.createElement("canvas"), nc = nTuval.getContext("2d");
+  UST.unshift((c) => {
+    if (!NOIR.acik) return; const k = GZ.kam(), w = k[2], h = k[3]; if (nTuval.width !== w || nTuval.height !== h) { nTuval.width = w; nTuval.height = h; }
+    nc.globalCompositeOperation = "source-over"; nc.fillStyle = "#0c0a12"; nc.fillRect(0, 0, w, h); nc.drawImage(NOIR.g[2], -k[0], -k[1]);
+    const x = Math.round(P.x) - k[0], y = Math.round(P.y) - 11 - k[1], r = nc.createRadialGradient(x, y, 11, x, y, 40); r.addColorStop(0, "rgba(255,246,230,1)"); r.addColorStop(.28, "rgba(255,240,220,.42)"); r.addColorStop(1, "rgba(255,240,220,0)");   // Tinko kendi ışığını taşır: rengi sönmez, nerede olduğu hep belli
+    nc.globalCompositeOperation = "lighter"; nc.fillStyle = r; nc.fillRect(x - 40, y - 40, 80, 80);
+    c.globalCompositeOperation = "multiply"; c.drawImage(nTuval, k[0], k[1]); c.globalCompositeOperation = "lighter"; c.drawImage(NOIR.g[3], 0, 0); c.globalCompositeOperation = "source-over"; GZ.tabelalar(c);
+  });
+  sonra(() => UST.push((c) => { if (NOIR.t < 0) return; const t = NOIR.t, a = t < .5 ? t / .5 : t < .8 ? 1 : Math.max(0, 1 - (t - .8) / .9), k = GZ.kam(); c.globalAlpha = Math.round(a * 12) / 12; dk(c, k[0], k[1], k[2], k[3], "#08060c"); c.globalAlpha = 1; }), 0);   // en son eklenir: ünlemler de kararır
+  GZ.noir = () => ({ sec: NOIR.sec, acik: NOIR.acik, t: NOIR.t });
+  if (NOIR.sec === 1) noirYukle().then(() => { if (NOIR.sec === 1) noirKoy(true); }, () => {});
 
   // ---------- tur 32: kasaba kendi hâlinde yaşar ----------
   // Buradaki hiçbir şey bildirim, etiket, ses ya da görev değildir: fark edilirse güzel, edilmezse kaybı yok.
