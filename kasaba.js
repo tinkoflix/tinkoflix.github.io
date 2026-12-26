@@ -5,7 +5,7 @@
   "use strict";
   const GZ = window.Inis && window.Inis.gz; if (!GZ || GZ.kasaba) return;
   // inis.js ile aynı yayından mı? (inis_sablon.js: SURUM). Tutmazsa kurulmaz: eski motorla yeni kasaba karışıp kasabayı dondurmasın. Sayfa yenilenince ikisi de yeni gelir.
-  if (GZ.surum !== "37") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
+  if (GZ.surum !== "38") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
   GZ.kasaba = true;
   const { P, G, dk, ses, nota, hisirti, bildir, html, NESNE, CIZ, UST, GUN, LAMBA, BANK, hImg } = GZ, D = document.documentElement;
   const KOYU = "#2a1838", SARI = "#FBFF0A", KIRMIZI = "#F21817", KREM = "#fff8e8";
@@ -92,9 +92,9 @@
   const kalp = (n) => { for (let k = 0; k < n; k++) KALP.push({ t: -k * .22, x: (k - (n - 1) / 2) * 7 }); };
   const mirla = () => { for (let k = 0; k < 6; k++) nota(60, 52, .09, "sawtooth", .035, k * .11); };
   function geceA() {
-    if (!balik) { kalp(3); mirla(); gor("gece"); return; }
+    if (!balik) { kalp(3); mirla(); gor("gece"); geceSev(); return; }
     balik = false; G.uyanik = true; [0, .09, .18].forEach((g) => nota(900, 380, .05, "square", .04, g)); kalp(2);
-    sonra(() => { if (!GZ.gezi()) return; if (bulunan.includes(5) || acik[5]) return mirla(); G.serbest = true; G.takip = false; gYol = GZ.yolBul([G.x, G.y], [SAYFA[5][0] + 13, SAYFA[5][1] + 4]) || []; gDurum = "kos"; ses("miyav"); }, 900);
+    sonra(() => { if (!GZ.gezi()) return; if (bulunan.includes(5) || acik[5]) { mirla(); geceSev(); return; } G.serbest = true; G.takip = false; gYol = GZ.yolBul([G.x, G.y], [SAYFA[5][0] + 13, SAYFA[5][1] + 4]) || []; gDurum = "kos"; ses("miyav"); }, 900);
   }
   const gevrekCiz = (c, x, y, n) => {   // n: kalan parça; atıldıkça küçülür
     if (n === 2) { dk(c, x - 1, y - 1, 4, 6, KOYU); dk(c, x - 1, y + 1, 6, 4, KOYU); dk(c, x, y, 2, 4, "#b9722e"); dk(c, x, y + 2, 4, 2, "#b9722e"); dk(c, x + 1, y + 1, 1, 2, KOYU); dk(c, x, y, 1, 1, "#f3dcae"); dk(c, x + 3, y + 2, 1, 1, "#f3dcae"); return; }
@@ -124,7 +124,7 @@
     }
   });
   UST.push((c, T) => {
-    for (const k of KALP) { if (k.t < 0) continue; const x = Math.round(G.x + k.x + Math.sin(k.t * 6 + k.x) * 2) - 2, y = Math.round(G.y - 20 - k.t * 15); c.globalAlpha = k.t > .6 ? (1 - k.t) / .4 : 1; dk(c, x, y, 2, 1, KIRMIZI); dk(c, x + 3, y, 2, 1, KIRMIZI); dk(c, x, y + 1, 5, 1, KIRMIZI); dk(c, x + 1, y + 2, 3, 1, KIRMIZI); dk(c, x + 2, y + 3, 1, 1, KIRMIZI); dk(c, x, y, 1, 1, "#ff8d8c"); c.globalAlpha = 1; }
+    for (const k of KALP) { if (k.t < 0) continue; const x = Math.round(G.x + k.x + Math.sin(k.t * 6 + k.x) * 2) - 2, y = Math.round(G.y - (G.hal === "kutu" ? 24 : 20) - k.t * 15); c.globalAlpha = k.t > .6 ? (1 - k.t) / .4 : 1; dk(c, x, y, 2, 1, KIRMIZI); dk(c, x + 3, y, 2, 1, KIRMIZI); dk(c, x, y + 1, 5, 1, KIRMIZI); dk(c, x + 1, y + 2, 3, 1, KIRMIZI); dk(c, x + 2, y + 3, 1, 1, KIRMIZI); dk(c, x, y, 1, 1, "#ff8d8c"); c.globalAlpha = 1; }
     if (gDurum === "bekle" && Math.floor(T * 2) % 2) { dk(c, Math.round(G.x) - 2, Math.round(G.y) - 29, 5, 9, KOYU); dk(c, Math.round(G.x) - 1, Math.round(G.y) - 28, 3, 7, SARI); dk(c, Math.round(G.x), Math.round(G.y) - 27, 1, 3, KOYU); dk(c, Math.round(G.x), Math.round(G.y) - 23, 1, 1, KOYU); }
     const elYon = GZ.bos ? GZ.bos.yon : P.yon;
     if (balik && !GZ.ozelCiz) { const x = Math.round(P.x) + (elYon === 1 ? -12 : 7), y = Math.round(P.y) - 11 - kayPay(); dk(c, x - 1, y - 1, 7, 5, KOYU); dk(c, x, y, 4, 3, "#9fd3ff"); dk(c, x + 4, y, 1, 3, "#6fb0e6"); dk(c, x + 1, y, 1, 1, KOYU); dk(c, x, y + 2, 4, 1, "#dff0ff"); }
@@ -659,50 +659,91 @@
   GZ.sahne = (id) => { if (id) { const q = SAHNE.find((z) => z.id === id); sahneBit(); if (q) sahneBas(q); } return { ad: shA ? shA.id : null, n: shN, kalan: +shT.toFixed(1), hepsi: SAHNE.map((q) => q.id), uygun: SAHNE.filter((q) => q.uygun()).map((q) => q.id) }; };
   GZ.sahneAdim = sahneAdim;
 
-  // Gece kendi hâlinde: peşinde değilken kasabada dolaşır. Çeşmenin kenarına çıkıp suya bakar, bankın önünde kıvrılır, rıhtımdan denizi seyreder; uzun durursan gelip yanına oturur.
-  // Peşindeyken sen binaya girince beklemez, kendi işine döner. Hiç aksesuar yok, model aynı (motor: kediCiz, G.hal).
-  const GYER = [{ x: 432, y: 374 }, { x: 388, y: 325, cik: [388, 312], hal: "arka" }, { x: 464, y: 406, hal: "kiv" }, { x: 592, y: 411, hal: "arka" }, { x: 334, y: 217 }];
-  const GK = { d: "dur", t: 45 + Math.random() * 40, yer: 0, iz: null, hiz: 36, hal: null, f: 0, ft: 0, tepe: false, p: 0, a: null, b: null };
-  const geceBos = () => !G.takip && !G.serbest && !gDurum && (!GECEYARI || G.uyanik) && (GK.d === "dur" || GK.d === "yuru") && !GZ.az();
-  function geceIn() { if (!GK.tepe) return; GK.tepe = false; G.x = GYER[1].x; G.y = GYER[1].y; }
-  function geceGit(yer, hiz, hal, hedef) { geceIn(); const h = hedef || [GYER[yer].x, GYER[yer].y]; GK.iz = GZ.yolBul([G.x, G.y], h) || [h]; GK.yer = yer; GK.hiz = hiz || 36; GK.hal = hal !== undefined ? hal : yer >= 0 ? GYER[yer].hal || null : null; GK.d = "yuru"; G.hal = null; }
+  // Gece kendi hâlinde (tur 32, tur 36'da büyüdü): kimsenin peşine takılmaz. Çeşmenin kenarına, Dükkan'ın çatısına, karton kutunun içine girer; kıvrılır, yalanır, gerinir.
+  // Sevince olduğu yerde yuvarlanır ve orada kalır. Uzun durursan bir kez gelip yanına oturur, sen yürüyünce kendi işine döner. Yalnız elinde balık varken kokusunu alıp peşinden gelir.
+  // Hiç aksesuar yok, model aynı (motor: kediCiz, G.hal).
+  const KUTU = [302, 349];
+  GZ.kutuCiz = (c) => { const [x, y] = KUTU, A = "#d9a866", B = "#b98448", D = "#96652f"; dk(c, x - 10, y, 21, 1, "rgba(30,10,40,.3)"); dk(c, x - 9, y - 11, 18, 12, KOYU); dk(c, x - 8, y - 10, 16, 10, A); dk(c, x - 8, y - 3, 16, 3, B); dk(c, x - 1, y - 10, 2, 10, "#efd3a0"); dk(c, x + 3, y - 6, 3, 1, D); dk(c, x + 3, y - 4, 3, 1, D);
+    [[-1, -1], [1, 0]].forEach(([q, e]) => { for (let i = 0; i < 3; i++) { const w = 3, X = q < 0 ? x - 9 - (i + 1) * 2 - 1 : x + 9 + i * 2; dk(c, X, y - 11 + i * 2, w, 4, KOYU); } for (let i = 0; i < 3; i++) { const X = q < 0 ? x - 9 - (i + 1) * 2 + (i < 2 ? 0 : 1) : x + 9 + i * 2; dk(c, X, y - 10 + i * 2, 2, 2, B); } }); };
+  CIZ.push({ y: KUTU[1], ciz: (c) => { if (G.hal === "kutu") return; const [x, y] = KUTU; dk(c, x - 9, y - 16, 18, 6, KOYU); dk(c, x - 8, y - 15, 16, 2, "#b98448"); dk(c, x - 8, y - 13, 16, 3, "#4d3018"); GZ.kutuCiz(c); } });
+  GZ.engel([KUTU[0] - 8, KUTU[1] - 6, KUTU[0] + 9, KUTU[1] + 1]);
+  // cik: basamaklar [x, y] sıçrar, [x, y, 1] yürür. ust: çatı, binanın önünde çizilir. kuru: yağmurda da gidilir
+  const GYER = [{ x: 432, y: 374 }, { x: 388, y: 325, cik: [[388, 312]], hal: "arka" }, { x: 464, y: 406, hal: "kiv" }, { x: 592, y: 411, hal: "arka" }, { x: 334, y: 217, kuru: 1 },
+    { x: 285, y: 355, cik: [[270, 330], [252, 285], [206, 285, 1]], ust: 1 }, { x: KUTU[0] - 15, y: KUTU[1] + 3, cik: [[KUTU[0], KUTU[1]]], hal: "kutu", kuru: 1 }];
+  const GK = { d: "dur", t: 16 + Math.random() * 14, yer: 0, iz: null, hiz: 36, hal: null, hedef: null, f: 0, ft: 0, tepe: null, k: 0, p: 0, a: null, sonra: null, mini: null, miniT: 6, selam: 0, miyav: 0, yanda: false, yanT: 0, sev: 0, kel: null };
+  const uyuyor = () => GECEYARI && !G.uyanik, geceUzak = () => Math.hypot(P.x - G.x, P.y - G.y);
+  const geceBos = () => !G.takip && !G.serbest && !gDurum && !uyuyor() && (GK.d === "dur" || GK.d === "yuru" || GK.d === "selam") && !GZ.az();
+  const kalSure = () => 26 + Math.random() * 26;
+  function geceDur(t, hal) { GK.d = "dur"; GK.t = t; GK.hal = hal || null; GK.iz = null; GK.mini = null; GK.kay = null; GK.miniT = 4 + Math.random() * 6; G.hal = GK.hal; G.yuru = false; G.z = 0; }
+  function geceIn() { G.z = 0; G.ust = false; if (!GK.tepe) return; G.x = GK.tepe.x; G.y = GK.tepe.y; GK.tepe = null; if (G.hal === "kutu") G.hal = null; }   // anında yere (nadir: balık verilince)
+  function geceInis(sonra) { GK.sonra = sonra || null; GK.d = "in"; GK.k = GK.tepe.cik.length - 1; GK.p = 0; GK.a = null; G.hal = null; }
+  function geceGit(yer, hiz, hal, hedef) {
+    GK.mini = null; GK.yanda = false; if (GK.tepe) { geceInis([yer, hiz, hal, hedef]); return; }
+    const h = hedef || [GYER[yer].x, GYER[yer].y]; GK.iz = GZ.yolBul([G.x, G.y], h) || [h]; GK.yer = yer; GK.hedef = hedef || null; GK.hiz = hiz || 36; GK.hal = hal !== undefined ? hal : yer >= 0 ? GYER[yer].hal || null : null; GK.d = "yuru"; G.hal = null; }
   function geceYuru(dt, hiz) { if (!GK.iz || !GK.iz.length) { G.yuru = false; return false; } const dx = GK.iz[0][0] - G.x, dy = GK.iz[0][1] - G.y, u = Math.hypot(dx, dy), v = hiz * dt; if (u <= v + .5) { G.x = GK.iz[0][0]; G.y = GK.iz[0][1]; GK.iz.shift(); } else { G.x += dx / u * v; G.y += dy / u * v; if (Math.abs(dx) > 1) G.yon = dx < 0 ? -1 : 1; } G.yuru = true; G.faz += dt * (hiz > 60 ? 13 : 8); return true; }
-  function geceBirak() { if (!G.takip || gDurum) return; G.takip = false; GK.d = "dur"; GK.t = 5 + Math.random() * 7; G.hal = null; G.yuru = false; }
-  GUN.push((dt) => {
-    if (GECEYARI && !G.uyanik) return;
-    if (G.takip || G.serbest || gDurum) {   // peşinde ya da sayfaya koşuyor: kendi hayatı bekler. Uzun durulursa yanında kıvrılır
-      geceIn(); if (GK.d !== "dur") { GK.d = "dur"; GK.iz = null; } GK.t = 40 + Math.random() * 40; GK.yer = -1;
-      G.hal = G.takip && !G.serbest && !gDurum && !G.yuru && !P.yuru && GZ.bosT() > 9 ? "kiv" : null; return; }
-    if (GZ.az()) { G.hal = null; return; }
+  // bir basamak: sıçrar ya da yürür; bitince true
+  function geceBasamak(dt, b, yuru) {
+    if (!GK.a) { GK.a = [G.x, G.y]; GK.p = 0; } const dx = b[0] - GK.a[0], dy = b[1] - GK.a[1], u = Math.hypot(dx, dy), sure = yuru ? u / 24 : Math.max(.3, u / 130); GK.p = Math.min(1, GK.p + dt / sure);
+    G.x = GK.a[0] + dx * GK.p; G.y = GK.a[1] + dy * GK.p; G.z = yuru ? 0 : Math.sin(GK.p * Math.PI) * 7; if (Math.abs(dx) > 1) G.yon = dx < 0 ? -1 : 1; G.yuru = true; G.faz += dt * 8; if (GK.p < 1) return false; G.z = 0; GK.a = null; return true;
+  }
+  function geceSelam() { if (GK.miyav <= 0) { GK.miyav = 45; ses("miyav"); } }
+  function geceBirak() { if (!G.takip || gDurum) return; G.takip = false; geceDur(12 + Math.random() * 10); }
+  // sevilince: olduğu yerde yuvarlanır ya da gerinir, sonra orada kalır
+  function geceSev() { if (uyuyor() || GZ.az() || G.serbest || gDurum) return; GK.miyav = Math.max(GK.miyav, 12); if (GK.tepe || GK.d === "cik" || GK.d === "in") { if (GK.d === "dur") GK.t = Math.max(GK.t, 18); return; }
+    if (GK.d === "pusu" || GK.d === "kelebek") return; geceDur(30 + Math.random() * 18); GK.yer = -1; GK.yanda = false; const u = P.x <= G.x ? 1 : -1; if (Math.abs(P.y - G.y) < 16) { G.yon = u; const nx = P.x + u * 23; if (Math.abs(nx - G.x) < 24 && GZ.yurunur(nx, G.y)) GK.kay = nx; } GK.mini = GK.sev++ % 3 === 1 ? { hal: "gerin", t: 1.3 } : { hal: "devril", t: 3.8 }; }
+  const geceAdim = (dt) => {
+    if (uyuyor()) return; GK.miyav -= dt; GK.selam -= dt; GK.yanT -= dt;
+    // balık kokusu: yakındaysa gelir; balık gidince peşi bırakır
+    if (balik && !G.takip && !G.serbest && !gDurum && geceUzak() < 150) { if (GK.tepe) { if (GK.d !== "in") geceInis(); } else if (GK.d !== "cik" && GK.d !== "in") { G.takip = true; geceSelam(); } } else if (!balik && G.takip) geceBirak();
+    if (G.takip || G.serbest || gDurum) { geceIn(); if (GK.d !== "dur" || GK.mini || GK.hal) geceDur(20); GK.t = 20 + Math.random() * 14; GK.yer = -1; GK.yanda = false; G.hal = null; return; }
+    if (GZ.az()) { G.hal = GK.hal; G.z = 0; return; }
+    G.bak = geceUzak() < 46;
     if (GK.d === "dur") {
-      GK.t -= dt;
-      if (GZ.bosT() > 14 && !YEM && Math.hypot(P.x - 494, P.y - 343) > 66 && Math.hypot(P.x - G.x, P.y - G.y) < 280 && Math.hypot(P.x - G.x, P.y - G.y) > 30) { const h = [[P.x + 17, P.y + 3], [P.x - 17, P.y + 3], [P.x, P.y + 12]].find((q) => GZ.yurunur(q[0], q[1])); if (h) geceGit(-1, 40, null, h); }
-      else if (GK.t <= 0 && !shA) { let i = GK.yer; while (i === GK.yer || i < 0) i = Math.floor(Math.random() * GYER.length); geceGit(i); }
+      GK.t -= dt; if (GK.mini) { G.hal = GK.mini.hal; if (GK.kay != null) { const f = GK.kay - G.x; if (Math.abs(f) < .5) GK.kay = null; else G.x += Math.sign(f) * Math.min(Math.abs(f), 34 * dt); } if ((GK.mini.t -= dt) <= 0) { const son = GK.mini.son; GK.mini = null; G.hal = GK.hal; if (son) son(); } return; }
+      G.hal = GK.hal; if (!GK.hal && geceUzak() < 30 && !GK.yanda) geceSelam();
+      if (GK.yanda) { if (P.yuru || GZ.bosT() < 1) { GK.yanda = false; GK.hal = null; GK.t = 9 + Math.random() * 8; } else if (!GK.hal && (GK.yanK += dt) > 1.6) GK.hal = "kiv"; GK.t = Math.max(GK.t, 6); return; }
+      if (GZ.bosT() > 14 && GK.yanT <= 0 && !GK.tepe && !YEM && Math.hypot(P.x - 494, P.y - 343) > 66 && geceUzak() < 280) { GK.yanT = 90; const h = [[P.x + 17, P.y + 3], [P.x - 17, P.y + 3], [P.x, P.y + 12]].find((q) => GZ.yurunur(q[0], q[1])); if (h) { geceGit(-2, 40, null, h); return; } }
+      if (GK.t <= 0 && !shA) { const u = GYER.map((_, i) => i).filter((i) => i !== GK.yer && (!YAGMUR || GYER[i].kuru)); const i = u[Math.floor(Math.random() * u.length)]; if (GK.hal === "kiv") { GK.t = 5; GK.hal = null; GK.mini = { hal: "gerin", t: 1.3, son: () => geceGit(i) }; } else geceGit(i); return; }
+      if (!GK.hal && (GK.miniT -= dt) <= 0) { GK.miniT = 9 + Math.random() * 9; GK.mini = { hal: "yala", t: 2.8 }; }
+    } else if (GK.d === "selam") {   // yolda Tinko'ya rastladı: durur, bakar, sevilmeyi bekler, yoluna gider
+      if ((GK.ft -= dt) <= 0) { GK.selam = 14; geceGit(GK.yer, GK.hiz, GK.hal, GK.hedef); }
     } else if (GK.d === "yuru") {
+      if (GK.selam <= 0 && GK.hiz <= 36 && geceUzak() < 28) { GK.d = "selam"; GK.ft = 4.5; G.yuru = false; G.hal = null; G.yon = P.x < G.x ? -1 : 1; geceSelam(); return; }
       if (geceYuru(dt, GK.hiz)) return; const y = GYER[GK.yer];
-      if (y && y.cik) { GK.d = "cik"; GK.p = 0; GK.a = [G.x, G.y]; GK.b = y.cik; }
-      else { GK.d = "dur"; GK.t = 50 + Math.random() * 45; G.hal = GK.hal; if (GK.hal === "arka") G.yon = -1; }
-    } else if (GK.d === "cik") {   // çeşmenin kenarına sıçrar
-      GK.p = Math.min(1, GK.p + dt / .3); G.x = GK.a[0] + (GK.b[0] - GK.a[0]) * GK.p; G.y = GK.a[1] + (GK.b[1] - GK.a[1]) * GK.p - Math.sin(GK.p * Math.PI) * 4; G.yuru = GK.p < 1;
-      if (GK.p >= 1) { G.x = GK.b[0]; G.y = GK.b[1]; GK.tepe = true; GK.d = "dur"; GK.t = 50 + Math.random() * 45; G.hal = GK.hal; }
-    } else if (GK.d === "pusu") {   // güvercinlere pusu: yaklaşır, siner, bekler, atılır; kuşlar havalanır
+      if (y && y.cik) { GK.d = "cik"; GK.k = 0; GK.a = null; GK.tepe = y; G.ust = !!y.ust; }
+      else { const yan = GK.yer === -2; geceDur(kalSure(), GK.hal); if (yan) { GK.yanda = true; GK.yanK = 0; } if (GK.hal === "arka") G.yon = -1; }
+    } else if (GK.d === "cik") { const y = GK.tepe; if (geceBasamak(dt, y.cik[GK.k], y.cik[GK.k][2]) && ++GK.k >= y.cik.length) { geceDur(kalSure() + 8, GK.hal); if (y.ust) G.yon = 1; } }
+    else if (GK.d === "in") { const y = GK.tepe, b = GK.k > 0 ? y.cik[GK.k - 1] : [y.x, y.y]; if (geceBasamak(dt, b, y.cik[GK.k][2]) && --GK.k < 0) { GK.tepe = null; G.ust = false; const s = GK.sonra; GK.sonra = null; if (s) geceGit(...s); else geceDur(6); } }
+    else if (GK.d === "pusu") {   // güvercinlere pusu: yaklaşır, siner, bekler, atılır; kuşlar havalanır
       if (GK.f === 0) { if (!geceYuru(dt, 46)) { GK.f = 1; GK.ft = 0; G.hal = "sin"; G.yon = -1; } }
       else if (GK.f === 1) { if ((GK.ft += dt) > 2.4) { GK.f = 2; GK.ft = 0; } }
       else if (GK.f === 2) { G.x -= 7 * dt; if ((GK.ft += dt) > 1.7) { GK.f = 3; GK.ft = 0; G.hal = null; } }
       else if (GK.f === 3) { G.x -= 128 * dt; G.yuru = true; G.faz += dt * 14; G.yon = -1; if (G.x < 514) { GK.f = 4; GK.ft = 0; G.yuru = false; } }
-      else if ((GK.ft += dt) > 1.5) { GK.d = "dur"; GK.t = 35 + Math.random() * 35; GK.yer = -1; }
+      else if ((GK.ft += dt) > 1.5) { geceDur(kalSure()); GK.yer = -1; }
     }
-  });
-  GZ.gece = (yer) => { if (yer != null && geceBos()) geceGit(yer, 90); return { d: GK.d, yer: GK.yer, hal: G.hal || null, t: +GK.t.toFixed(1), tepe: GK.tepe, takip: !!G.takip, x: Math.round(G.x), y: Math.round(G.y), bos: geceBos() }; };
-  if (!GECEYARI) SAHNE.push({ id: "pusu", sure0: 26, uygun: () => geceBos() && GK.d === "dur" && !YEM && KUS.filter((k) => !k.misafir && k.d === 0).length >= 3 && gorunur(500, 345, 24) && Math.hypot(P.x - 500, P.y - 345) > 58 && Math.hypot(G.x - 500, G.y - 345) < 240,
-    bas: () => { geceIn(); GK.d = "pusu"; GK.f = 0; GK.iz = GZ.yolBul([G.x, G.y], [558, 338]) || [[558, 338]]; G.hal = null; }, kare: (dt, t) => { if (GK.d !== "pusu") shA.sure = t; }, bit: () => { if (GK.d === "pusu") { GK.d = "dur"; GK.t = 30; G.hal = null; G.yuru = false; } } });
+  };
+  GUN.push(geceAdim); GZ.geceAdim = geceAdim;
+  GZ.gece = (yer) => { if (yer != null && geceBos()) geceGit(yer, 90); return { d: GK.d, yer: GK.yer, hal: G.hal || null, t: +GK.t.toFixed(1), tepe: !!GK.tepe && GK.d === "dur", ust: !!G.ust, yanda: GK.yanda, takip: !!G.takip, x: Math.round(G.x), y: Math.round(G.y), z: +(G.z || 0).toFixed(1), bos: geceBos(), kelebek: !!GK.kel }; };
+  // kelebek: Gece siner, iki kez zıplar, tutamaz; hiçbir şey olmamış gibi yalanır
+  if (!GECEYARI && !YAGMUR) SAHNE.push({ id: "kelebek", sure0: 11, uygun: () => geceBos() && GK.d === "dur" && !GK.mini && !GK.tepe && !GK.yanda && !GK.hal && gorunur(G.x, G.y, 36) && geceUzak() > 34 && [1, -1].some((s) => GZ.yurunur(G.x + s * 30, G.y)),
+    bas: () => { const s = [G.yon, -G.yon].find((q) => GZ.yurunur(G.x + q * 30, G.y)) || 1; GK.d = "kelebek"; GK.mini = null; GK.kel = { s, x0: G.x, y0: G.y, x: G.x + s * 60, y: G.y - 60 }; G.yon = s; },
+    kare: (dt, t) => { const q = GK.kel; if (!q || GK.d !== "kelebek") { shA.sure = t; return; }
+      const hx = q.x0 + q.s * 26 + Math.sin(t * 2.1) * 5, hy = q.y0 - (t < 4.4 ? 17 : t < 6.2 ? 30 : 30 + (t - 6.2) * 34) + Math.sin(t * 6.3) * 2.5, yk = Math.min(1, dt * (t < 4.4 ? 2.4 : 5)); q.x += (hx + (t > 6.2 ? q.s * (t - 6.2) * 22 : 0) - q.x) * yk; q.y += (hy - q.y) * yk;
+      const zip = (a) => { const p = (t - a) / .55; if (p < 0 || p > 1) return false; G.hal = "zipla"; G.z = Math.sin(p * Math.PI) * 11; return true; };
+      G.yuru = false; if (t < 1.4) G.hal = null; else if (t < 4.2) { G.hal = "sin"; if (t > 2.6) { const nx = G.x + q.s * 8 * dt; if (GZ.yurunur(nx, G.y)) G.x = nx; } }
+      else if (!zip(4.3) && !zip(5.4)) { G.z = 0; G.hal = t < 5.4 ? "sin" : t < 7.6 ? null : "yala"; } },
+    bit: () => { GK.kel = null; G.z = 0; if (GK.d === "kelebek") { geceDur(kalSure()); GK.yer = -1; } } });
+  const KEL = [["KK.....KK", "KWWK.KWWK", "KWYWKWYWK", ".KWWKWWK.", "..KWKWK..", "...K.K..."], ["...KK", "..KWK", ".KWYK", "KKWWK", ".KWK.", "..K.."]], KRENK = { K: KOYU, W: "#ff9d2e", Y: "#fff3b0" };
+  UST.push((c, T) => { const q = GK.kel; if (!q) return; const m = KEL[Math.floor(T * 8) % 2], x = Math.round(q.x) - (m[0].length >> 1), y = Math.round(q.y) - 3; m.forEach((r, j) => [...r].forEach((k, i) => { if (KRENK[k]) dk(c, x + i, y + j, 1, 1, KRENK[k]); })); });
+  if (!GECEYARI) SAHNE.push({ id: "pusu", sure0: 26, uygun: () => geceBos() && GK.d === "dur" && !GK.tepe && !GK.mini && !YEM && KUS.filter((k) => !k.misafir && k.d === 0).length >= 3 && gorunur(500, 345, 24) && Math.hypot(P.x - 500, P.y - 345) > 58 && Math.hypot(G.x - 500, G.y - 345) < 240,
+    bas: () => { geceIn(); GK.d = "pusu"; GK.f = 0; GK.iz = GZ.yolBul([G.x, G.y], [558, 338]) || [[558, 338]]; G.hal = null; }, kare: (dt, t) => { if (GK.d !== "pusu") shA.sure = t; }, bit: () => { if (GK.d === "pusu") geceDur(30); } });
 
   // kasabalılar birbiriyle: hamal sandığı bırakıp soluklanır, iki arkadaş gülüşür, gezgin gevrek alır, balıkçı balık çeker (Gece yakındaysa koşup gelir), koşucu vapura el sallar
   { const o = kisiBul("hamal"); if (o) SAHNE.push({ id: "mola", sure0: 5.4, uygun: () => bostaK(o) && gorunur(o.x, o.y - 10), bas: () => { o.mola = 1; }, kare: (dt, t) => { o.poz = { yon: 0, el: t < 1.5 ? 2 : t > 2 && t < 4.4 && Math.floor(t * 2.4) % 2 ? 1 : 0, dy: t < 1.5 ? -1 : 0 }; }, bit: () => { o.poz = null; o.mola = 0; } }); }
   { const a = kisiBul("arkadas1"), b = kisiBul("arkadas2"); if (a && b) SAHNE.push({ id: "gulus", sure0: 2.6, uygun: () => bostaK(a) && bostaK(b) && gorunur(705, 236), bas: () => {}, kare: (dt, t) => { const z = Math.floor(t * 8) % 2; b.poz = { yon: 1, dy: z ? -1 : 0 }; a.poz = { dy: z ? 0 : -1 }; }, bit: () => { a.poz = b.poz = null; } }); }
   { const g = kisiBul("gevrekci"), z = kisiBul("gezgin"); if (g && z) SAHNE.push({ id: "gevrek-al", sure0: 2.8, uygun: () => bostaK(g) && bostaK(z) && z.ni === 1 && !z.yuru && z.bekle > .4 && !(z.sus > 0) && gorunur(487, 322),
     bas: () => { z.bekle = Math.max(z.bekle, 3.4); }, kare: (dt, t) => { g.poz = { yon: 0, el: t > .3 && t < 1.7 ? 1 : 0 }; z.poz = { yon: 3, el: t > .9 && t < 2.1 ? 1 : 0 }; if (t > 1.5) z.gev = 1; }, bit: () => { g.poz = z.poz = null; sonra(() => (z.gev = 0), 11000); } }); }
-  { const o = kisiBul("balikci"); if (o) SAHNE.push({ id: "av", sure0: 6.4, uygun: () => bostaK(o) && gorunur(632, 424, 4), bas: () => { o.av = .001; if (geceBos() && Math.hypot(G.x - 596, G.y - 411) < 250 && Math.hypot(G.x - 596, G.y - 411) > 24) geceGit(3, 84, null); }, kare: (dt, t) => { o.av = t; }, bit: () => { o.av = 0; } }); }
+  { const o = kisiBul("balikci"); if (o) SAHNE.push({ id: "av", sure0: 6.4, uygun: () => bostaK(o) && gorunur(632, 424, 4), bas: () => { o.av = .001; if (geceBos() && !GK.tepe && Math.hypot(G.x - 596, G.y - 411) < 250 && Math.hypot(G.x - 596, G.y - 411) > 24) geceGit(3, 84, null); }, kare: (dt, t) => { o.av = t; }, bit: () => { o.av = 0; } }); }
   { const o = kisiBul("kosucu"); if (o) GUN.push((dt, T) => { const sallar = V.t > 1 && V.t < 3.6 || V.t > 10.6 && V.t < 13; if (sallar) o.poz = { yon: 0, el: Math.floor(T * 5) % 2 ? 1 : 0, vapur: 1 }; else if (o.poz && o.poz.vapur) o.poz = null; }); }
 
   // deniz: rıhtımın dibine köpük vurur (dalga sesiyle aynı tempo), arada bir balık sıçrar, seyrek olarak bir balıkçı teknesi geçer

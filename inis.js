@@ -528,7 +528,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const hResim = document.createElement("picture"), hAvif = document.createElement("source"); hAvif.type = "image/avif"; hAvif.srcset = "gorsel/kasaba2b.avif"; hResim.append(hAvif, hImg);
   // kasabanın görseli ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
   // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
-  const SURUM = "37"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  const SURUM = "38"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
   hImg.onerror = () => { if (hAvif.parentNode) { hAvif.remove(); return; } if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
   const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
@@ -678,17 +678,23 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   // kancalar: kasaba.js (ilk "OYNA"da yüklenir) nesneleri, sayfaları, Gece'yi ve mini oyunları buraya takar
   const NESNE = [], GZ = { P, G, tus, kolV, padV, NESNE, CIZ: [], UST: [], GUN: [], lamba: LAMBA.map(() => 0), kilit: false, kilitA: null, kilitTik: null, dur: false, surum: SURUM, oyun: null, oyunKapat: null, ozelCiz: null, odak: null, esc: null, olay: () => {},
     HW, HH, LAMBA, BANK, ORT, KAPI2, BAS, BUGUN, dk, ses, nota, hisirti, ugultu, bildir, html, tinkoCiz: tinkoTam, tinkoSade: tinkoCiz, aksCiz, AKS, aksAc: () => aksAc(), kayta, kaykayCiz, aksTak: (ad, t) => { if (t) AKS[ad] = 1; else delete AKS[ad]; try { localStorage.setItem("tinko-aks", JSON.stringify(AKS)); } catch (e) {} aksOn(); }, vizyon: () => VZ, pUst: null, bos: null, bosSu: null, bosIsir: null, bosT: (v) => (v == null ? bosT : (bosT = v)), tabelaCiz, ipucuCiz, yolBul, yurunur, nokta, sacma, deniz, hImg, harita: null, tabelalar, odul: (a) => !!ODUL[a][1](), sabit, hud: gezHud, kolEl: kol, kaba, git,
-    kediCiz: (c, x, y, T, yon, yuru) => { const e = [G.yon, G.yuru, G.faz, G.uyanik, G.hal]; G.yon = yon || 1; G.yuru = !!yuru; G.faz = T * 10; G.uyanik = true; G.hal = null; kediCiz(c, x, y, T); G.yon = e[0]; G.yuru = e[1]; G.faz = e[2]; G.uyanik = e[3]; G.hal = e[4]; },
+    kediCiz: (c, x, y, T, yon, yuru) => { const e = [G.yon, G.yuru, G.faz, G.uyanik, G.hal, G.z]; G.z = 0; G.yon = yon || 1; G.yuru = !!yuru; G.faz = T * 10; G.uyanik = true; G.hal = null; kediCiz(c, x, y, T); G.yon = e[0]; G.yuru = e[1]; G.faz = e[2]; G.uyanik = e[3]; G.hal = e[4]; G.z = e[5]; },
     iletAc: (a) => iletAc(a), gir: (k) => geziGir(k), kapiK, adim: () => (adim ? adim.k : iceri ? "+" + iceri : null), cik: () => geziCik(), kollu: () => kollu, az: () => azHareket, gezi: () => gezi, kapi: () => yakin, yakin: () => yakin || yakinN, kam: () => [kx, ky, gW, gH, olcek], vp: () => [vw, vh],
     engel: (r) => { ENG.push(r); izgaraKur(); },
     yon: () => [Math.sign((tus.arrowright || tus.d ? 1 : 0) - (tus.arrowleft || tus.a ? 1 : 0) + kolV[0] + padV[0]), Math.sign((tus.arrowdown || tus.s ? 1 : 0) - (tus.arrowup || tus.w ? 1 : 0) + kolV[1] + padV[1])],
     gecis: (orta) => { if (mesgul) return false; mesgul = true; perdeT.style.display = "block"; ses("kapat"); canlan(380, (p) => perdeCiz(yum(p), 0, "#1b1035"), () => { orta(); ses("ac"); canlan(480, (p) => perdeCiz(1, Math.max(.001, yum(p)), "#1b1035"), () => { perdeT.style.display = "none"; mesgul = false; }); }); return true; } };
   function kediCiz(c, x, y, T) {
     x = Math.round(x); y = Math.round(y); const s = G.yon, K = "#17131c", r = (dx, dy, w, h, rk) => dk(c, s > 0 ? x + dx : x - dx - w, y + dy, w, h, rk || K), kirp = (T % 4.2) < .14;
-    dk(c, x - 6, y - 1, 12, 2, "rgba(30,10,40,.3)");
+    dk(c, x - 6, y - 1, 12, 2, "rgba(30,10,40,.3)"); y -= Math.round(G.z || 0);
     if (G.yuru) { const a = Math.floor(G.faz) % 2; r(-7, -8, 13, 5); r(4, -12, 6, 6); r(4, -14, 2, 2); r(8, -14, 2, 2); r(-6, -3, 2, a ? 3 : 2); r(-3, -3, 2, a ? 2 : 3); r(2, -3, 2, a ? 3 : 2); r(4, -3, 2, a ? 2 : 3); r(-9, -11, 2, 5); r(-10, -13 - a, 2, 3); if (!kirp) r(7, -10, 2, 1, "#ffd84a"); }
     else if (G.hal === "sin") { const k = Math.floor(T * 4) % 5 === 0 ? 1 : 0; r(-7, -5, 13, 4); r(4, -8, 6, 5); r(4, -10, 2, 2); r(8, -10, 2, 2); r(-6, -1, 3, 1); r(3, -1, 3, 1); r(-10, -5, 3, 2); r(-12, -6 - k, 2, 2); if (!kirp) r(7, -6, 2, 1, "#ffd84a"); }   // tur 32: sinmiş, kuyruğunun ucu oynar
     else if ((window.GECE && !G.uyanik) || G.hal === "kiv") { const uyur = window.GECE && !G.uyanik, n = Math.floor(T * .8) % 2; r(-6, -5 - n, 12, 5 + n); r(3, -8, 5, 5); r(3, -10, 2, 2); r(6, -10, 2, 2); r(-8, -3, 4, 2); if (uyur) { const zz = Math.floor(T * 1.2) % 3; dk(c, x + 9 + zz, y - 13 - zz * 3, 3, 1, "#fff"); dk(c, x + 10 + zz, y - 12 - zz * 3, 1, 1, "#fff"); dk(c, x + 9 + zz, y - 11 - zz * 3, 3, 1, "#fff"); } }   // tur 25: gece yarısından sonra kıvrılıp uyur
+    // tur 36: yalanır, gerinir, sırtüstü yuvarlanır, zıplar, kutunun içinden bakar
+    else if (G.hal === "yala") { const k = Math.floor(T * 3.2) % 2; r(-4, -8, 8, 8); r(-3, -9, 6, 1); r(-3, -13 + k, 8, 6); r(-3, -15 + k, 2, 2); r(3, -15 + k, 2, 2); r(-8, -3, 5, 2); r(-9, -4, 2, 3); r(6, -9 - k, 3, 3); r(4, -7, 4, 2); r(5, -9 + k, 1, 1, "#f08a9a"); }
+    else if (G.hal === "gerin") { r(-8, -9, 6, 5); r(-4, -7, 6, 4); r(0, -5, 6, 3); r(4, -8, 6, 5); r(4, -10, 2, 2); r(8, -10, 2, 2); r(4, -2, 9, 2); r(-8, -5, 2, 5); r(-4, -4, 2, 4); r(-10, -15, 2, 8); r(-11, -16, 2, 2); }
+    else if (G.hal === "devril") { const k = Math.floor(T * 5) % 2, m = Math.floor(T * 2) % 2; r(-8, -5, 14, 5); r(5, -6, 6, 6); r(10, -6, 2, 2); r(10, -2, 2, 2); r(-6, -8 - k, 2, 4 + k); r(-2, -9 + k, 2, 5 - k); r(2, -8 - k, 2, 4 + k); r(-12, -2 - m, 5, 2); r(7, -4, 1, 2, "#ffd84a"); }
+    else if (G.hal === "zipla") { const k = Math.floor(T * 9) % 2; r(-4, -11, 7, 9); r(-2, -17, 8, 6); r(-2, -19, 2, 2); r(4, -19, 2, 2); r(3, -13 - k, 6, 2); r(3, -10 + k, 5, 2); r(-4, -2, 2, 3); r(0, -2, 2, 3); r(-8, -4, 5, 2); r(2, -15, 2, 1, "#ffd84a"); }
+    else if (G.hal === "kutu") { const h = G.bak ? 0 : 4; r(-4, -18 + h, 8, 9); r(-4, -20 + h, 2, 2); r(2, -20 + h, 2, 2); if (!kirp) { r(-3, -16 + h, 2, 1, "#ffd84a"); r(1, -16 + h, 2, 1, "#ffd84a"); } if (GZ.kutuCiz) GZ.kutuCiz(c); }
     else if (G.hal === "arka") { const k = Math.floor(T * 1.6) % 4; r(-4, -9, 8, 9); r(-5, -5, 10, 5); r(-3, -15, 6, 7); r(-3, -17, 2, 2); r(1, -17, 2, 2); r(4, -2, 5, 2); r(8, -3 - (k === 1 ? 1 : k === 2 ? 2 : k === 3 ? 1 : 0), 2, 3); }   // tur 32: arkası dönük oturur (suya, denize bakar): baş gövdeden dar, kuyruk yanda
     else { const k = Math.floor(T * 2.4) % 4; r(-4, -8, 8, 8); r(-3, -9, 6, 1); r(-4, -14, 8, 6); r(-4, -16, 2, 2); r(2, -16, 2, 2); r(-8, -3, 5, 2); r(-9, -4 - (k === 1 ? 1 : k === 2 ? 2 : k === 3 ? 1 : 0), 2, 3); if (!kirp && G.hal !== "arka") { r(-3, -12, 2, 1, "#ffd84a"); r(1, -12, 2, 1, "#ffd84a"); } }
   }
@@ -762,7 +768,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
       kapiKare(dt);
       if (P.yuru) { P.faz += dt * 9; const ad = Math.floor(P.faz); if (ad !== sonAdim) { sonAdim = ad; if (ad % 2) if (kayta() && !adim) hisirti(P.x < 127 && P.y > 290 && P.y < 324 ? 260 : 420, 340, .2, .016); else ses(P.x < 127 && P.y > 290 && P.y < 324 ? "adimTahta" : GZ.yagmur ? "adimIslak" : "adim"); } }
       bosT = P.yuru || GZ.kilit ? 0 : bosT + dt;
-      if ((!window.GECE || G.uyanik) && !G.takip && !G.serbest && Math.hypot(P.x - G.x, P.y - G.y) < 26) { G.takip = true; ses("miyav"); }
+      // Gece kendiliğinden peşe takılmaz (tur 36, Deniz: "sürekli bizle gelmek zorunda değil"); G.takip'i yalnız elde balık varken kasaba.js açar
       if (G.takip && !G.serbest) { const hx = P.x + (P.yon === 2 ? -17 : P.yon === 1 ? 17 : 12), hy = P.y + (P.yon === 3 ? 11 : P.yon === 0 ? -9 : 3), dx = hx - G.x, dy = hy - G.y, u = Math.hypot(dx, dy);
         if (u > (G.yuru ? 4 : 14)) { const v = Math.min(u, (kayta() ? (u > 40 ? 156 : 100) : u > 70 ? 120 : 76) * dt), nx2 = G.x + (dx / u) * v, ny2 = G.y + (dy / u) * v; if (nokta(nx2, G.y)) G.x = nx2; if (nokta(G.x, ny2)) G.y = ny2; G.yuru = true; if (Math.abs(dx) > 2) G.yon = dx < 0 ? -1 : 1; G.faz += dt * 10; } else G.yuru = false; }
       iskeleNot.classList.toggle("acik", P.x < 66 && P.y > 288 && P.y < 326);
@@ -793,10 +799,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     BACA.forEach(([x, y], i) => { for (let n = 0; n < 3; n++) { const p = (T * .22 + n / 3 + i * .17) % 1, b = 3 + Math.round(p * 4); dk(c, Math.round(x + Math.sin(p * 5 + i) * 3 + p * 7), Math.round(y - p * 30), b, b, `rgba(244,232,238,${(.5 * (1 - p)).toFixed(2)})`); } });
     // Tinko ile Gece: arkada olan önce çizilir; sonra önlerinde kalan parçalar
     for (const o of GZ.CIZ) if (o.y <= P.y) { try { o.ciz(c, T); } catch (e) { hataYaz(e); } }
-    if (G.y < P.y) kediCiz(c, G.x, G.y, T);
+    if (!G.ust && G.y < P.y) kediCiz(c, G.x, G.y, T);
     if (GZ.ozelCiz) GZ.ozelCiz(c, T); else if (!iceri) { const bh = bosHal(); if (adim) c.globalAlpha = Math.max(0, 1 - Math.max(0, adim.t / .34 - .35) / .65); const ky = kayta() && !adim, yn = bh ? bh.yon : P.yon; if (ky) { kaykayCiz(c, P.x, P.y, yn); c.save(); c.translate(0, -KAY); } tinkoTam(c, P.x, P.y, yn, !P.yuru ? 0 : ky ? (Math.floor(P.faz) % 9 === 0 ? 1 : 0) : 1 + (Math.floor(P.faz) % 2)); if (bh && bh.kirp) kirpCiz(c, bh.yon); if (GZ.pUst) GZ.pUst(c, T); if (ky) c.restore(); c.globalAlpha = 1; }
-    if (G.y >= P.y) kediCiz(c, G.x, G.y, T);
+    if (!G.ust && G.y >= P.y) kediCiz(c, G.x, G.y, T);
     for (const o of ORT) if (P.y < o[4] && P.x + 9 > o[0] && P.x - 9 < o[0] + o[2] && P.y > o[1] && P.y - 24 < o[1] + o[3]) c.drawImage(GZ.harita || hImg, o[0] * 2, o[1] * 2, o[2] * 2, o[3] * 2, o[0], o[1], o[2], o[3]);
+    if (G.ust) kediCiz(c, G.x, G.y, T);   // çatıda: binanın önünde
     if (P.y < 352 && P.x > 580 && P.x < 716) { c.font = "20px Jersey, monospace"; c.textBaseline = "top"; c.fillStyle = "#c81e1a"; c.fillText("SİNEMA", Math.round(647 - c.measureText("SİNEMA").width / 2), 278); }
     for (const o of GZ.CIZ) if (o.y > P.y) { try { o.ciz(c, T); } catch (e) { hataYaz(e); } }
     c.globalCompositeOperation = "lighter"; LAMBA.forEach(([x, y], i) => { const ly = GZ.lamba[i]; c.globalAlpha = (.1 + .05 * Math.sin(T * 2.6 + i * 1.7)) * (1 + ly * 1.5); c.fillStyle = "#ffb04a"; c.beginPath(); c.arc(x, y - 40, 15 + ly * 8, 0, 7); c.fill(); }); c.globalAlpha = 1;
