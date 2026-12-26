@@ -5,7 +5,7 @@
   "use strict";
   const GZ = window.Inis && window.Inis.gz; if (!GZ || GZ.kasaba) return;
   // inis.js ile aynı yayından mı? (inis_sablon.js: SURUM). Tutmazsa kurulmaz: eski motorla yeni kasaba karışıp kasabayı dondurmasın. Sayfa yenilenince ikisi de yeni gelir.
-  if (GZ.surum !== "36") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
+  if (GZ.surum !== "37") { GZ.kasabasiz = true; try { GZ.bildir("Site güncellendi. Sayfayı yenileyince kasaba tam açılır."); } catch (e) {} return; }
   GZ.kasaba = true;
   const { P, G, dk, ses, nota, hisirti, bildir, html, NESNE, CIZ, UST, GUN, LAMBA, BANK, hImg } = GZ, D = document.documentElement;
   const KOYU = "#2a1838", SARI = "#FBFF0A", KIRMIZI = "#F21817", KREM = "#fff8e8";
@@ -331,7 +331,7 @@
   kisi({ id: "gezgin", fark: fark(["vapur", () => !!BU.vapur, "Vapura binmişsin. Kasaba denizden bir başka, değil mi?"], ["afis", () => !!BU.afis, "Afişe bakmışsın. Ben akşam seansına gidiyorum."]), sem: ["#22C55E", "#8be0a8"], sozY: ["Böyle havada en iyi yer Sinema."], yol: [[628, 365, 3.5, 3], [487, 336, 4.5, 3], [658, 206, 4, 3]], s: { ten: TEN[2], sac: "#1d1416", uzun: 1, ust: "#f4efe6", ustK: "#d8d0c4", alt: "#6d44cf", sapka: "bere", sapkaR: "#8B5CF6" },
     soz: ["Sinemada bu akşam yeni video varmış.", "Arcade'e bir el atıp geliyorum.", "Gevreği sıcakken almak lazım."] });
   kisi({ id: "arkadas1", fark: fark(["kulak", () => takili("kulaklik"), "Kulaklık! Sonunda beni anlayan biri."]), sem: ["#4aa8ff", "#bfe3f2"], sozY: ["Yağmur yağıyor ama şarkı bitmedi."], x: 689, y: 239, otur: 1, cy: 244, dur: [671, 250], s: { ten: TEN[1], sac: "#2a2026", ust: "#3a3550", ustK: "#2a2540", alt: "#8a8170" }, ek: kulaklikEk,
-    soz: ["Kule'deki sayaçla çalışıyorum. Molam bu.", "Bu şarkı bitince kalkacağım. Söz."] });
+    soz: ["Kule'de Tinko'yla çalışıyorum. Molam bu.", "Bu şarkı bitince kalkacağım. Söz."] });
   kisi({ id: "arkadas2", fark: fark(["kulak2", () => takili("kulaklik"), "Sen de mi kulaklık taktın? Yalnız kaldım."], ["gece", () => !!BU.gece, "Gece sana kendini sevdirmiş. Bize yüz vermiyor."]), sozY: ["Islandım. O hâlâ 'bu şarkı bitince' diyor."], x: 722, y: 248, yon: 1, bakin: 0, s: { ten: TEN[0], sac: "#b0522a", topuz: 1, ust: "#f2a0b8", ustK: "#d87f9c", alt: "#3a4a7a" },
     soz: ["On dakikadır 'bu şarkı bitince' diyor.", "Akşam Sinema'ya gidelim diyorum, duymuyor."] });
   GUN.push((dt, T) => {

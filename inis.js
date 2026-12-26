@@ -10,7 +10,7 @@
   const RENK = { kutuphane: "#2f9e8f", atolye: "#5d7896", kule: "#2b4f9c", arcade: "#c04bd6", sinema: "#d9241f", dukkan: "#e8641a" };
   const KAPI = { kutuphane: [953, 440], atolye: [1240, 505], kule: [1420, 400], arcade: [1554, 500], sinema: [1420, 670], dukkan: [869, 690] };
   const OLCU = {"kutuphane":{"yuzey":[552,211,1054,477],"goz":[[420,567,17,15,"#f8ead5"],[458,563,13,11,"#fde4c2"]],"tinko":[395,515,150,310],"selam":"selam!","isik":[[322,165,120],[735,157,75],[1083,157,75],[1424,157,75]],"toz":[140,230,340,470],"buhar":[186,694],"parilti":[[168,522],[214,538],[150,548]]},"atolye":{"yuzey":[563,188,1048,480],"goz":[[459,550,16,13,"#fdedd7"],[496,548,15,12,"#fee9d0"]],"tinko":[425,500,140,330],"selam":"hmm...","isik":[[125,557,95]],"toz":[70,190,340,430],"parilti":[[118,472],[160,482],[96,490]],"tebtoz":[1005,560]},"kule":{"yuzey":[821,72,690,690],"goz":[[460,609,21,17,"#fdd7a3"],[501,614,15,9,"#fdd7a3"]],"tinko":[425,555,150,200],"selam":"şşt, çalışıyorum","isik":[[600,238,110],[609,595,90]],"parilti":[[128,498],[170,512]],"cark":[[480,360,66,24,16],[597,468,32,12,-8]]},"arcade":{"yuzey":[608,190,982,443],"goz":[[435,565,16,17,"#faecd8"],[472,564,13,10,"#fbeddc"]],"tinko":[400,515,150,330],"selam":"bir el?","isik":[[160,178,105],[470,105,150,"neon"],[1518,105,120,"neon"]],"renkdon":[[40,520,92,98],[172,528,82,84]],"parilti":[[298,545]]},"sinema":{"yuzey":[569,181,997,516],"goz":[[426,568,14,12,"#fbf0e3"],[464,567,14,11,"#fcecd9"]],"tinko":[395,510,190,330],"selam":"mısır?","isik":[[84,261,95]],"huzme":[[232,588],[232,606],[392,642],[392,548]],"parilti":[[244,437]],"cark":[[103,522,46,16,5],[193,583,32,12,5]]},"dukkan":{"yuzey":[586,219,1008,480],"goz":[[426,567,14,12,"#f9e9d4"],[463,565,14,11,"#fde8ca"]],"tinko":[395,515,160,330],"selam":"sürpriz!","isik":[[325,157,115],[748,148,70],[1091,148,70],[1431,148,70]],"toz":[90,200,380,400],"parilti":[[640,612,"#ffe27a"],[596,640,"#ffe27a"],[700,598,"#ffe27a"],[92,524],[196,558]]}};
-  const SELAM = { kutuphane: ["selam!", "kartlar panoda"], atolye: ["hmm...", "sence kaç?"], kule: ["şşt, çalışıyorum", "25 dakika, söz"], arcade: ["bir el?", "skor yok, rahat ol"], sinema: ["mısır?", "film başlıyor"], dukkan: ["sürpriz!", "az kaldı"] };
+  const SELAM = { kutuphane: ["selam!", "kartlar panoda"], atolye: ["hmm...", "sence kaç?"], kule: ["şşt, çalışıyorum", "odanı seç, başlayalım"], arcade: ["bir el?", "skor yok, rahat ol"], sinema: ["mısır?", "film başlıyor"], dukkan: ["sürpriz!", "az kaldı"] };
   if (window.GECE) Object.keys(SELAM).forEach((k) => (SELAM[k] = ["geç oldu...", "yarın devam"]));   // tur 25: 00.00–05.59
   let azHareket = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -106,11 +106,12 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
           : `<div class="pk yolda" style="${st}"><i></i><b>${k[0]}</b><strong class="soru-i">?</strong><span>${k[3] ? "AÇILIŞ " + gun(k[3]) : "YAKINDA"}</span></div>`; }).join("")}</div></div>`; },
     atolye: () => `<div class="ic gir"><div class="sol" style="--n:0">${sira(2)}<h2>Atölye</h2><div class="cizgi"></div><h3 class="soru">Bugün derdin <em>ne?</em></h3><p class="soru-alt">↓ Sana uyanı seç, taktik kartı gelsin.</p><div class="durumlar">${DURUM.map((d, i) => `<a data-d="${d[0]}"${i ? "" : ' class="acik"'}>${d[1]}</a>`).join("")}</div></div>
       <div class="sag2" style="--n:2"><div class="bilgi"><small class="etiket"><i>i</i>BUGÜN ŞUNU DENE</small><div class="satir"><p class="dene"></p><a class="denedim" data-denedim></a></div><p class="iyi"><span>＋ Bununla iyi gider:</span><a data-iyi role="button" tabindex="0"></a><a class="gonder" data-gonder role="button" tabindex="0">↗ Arkadaşına gönder</a></p></div><small class="etiket ikinci-b">VİDEOSU</small><div class="tliste vizgara"></div><div class="sayfala" hidden><a data-sy="-1" aria-label="Önceki videolar">‹</a><span></span><a data-sy="1" aria-label="Sonraki videolar">›</a></div></div></div>`,
-    kule: () => { let t = ""; for (let i = 0; i < 60; i++) t += `<span class="tik${i % 5 === 0 ? " b" : ""}" style="transform:rotate(${i * 6}deg) translateY(calc(var(--rr) * -1))"></span>`;
-      return `${t}<div class="ibre"></div><div class="ic gir"><h2 style="--n:0">Odak Kulesi</h2><span class="evre" style="--n:1">ÇALIŞMA</span><div class="sayi" style="--n:1"><span>25</span><u>:</u><span>00</span></div>
-      <div class="secim" style="--n:2"><a class="acik" data-c="25" data-m="5">25 / 5</a><a data-c="40" data-m="10">40 / 10</a><a data-c="50" data-m="10">50 / 10</a></div>
-      <div class="tuslar" style="--n:3"><a class="dg r" data-basla>▶ BAŞLAT</a><a class="dg" data-sifirla aria-label="Sıfırla">↺</a><a class="dg" data-atla aria-label="Bu evreyi atla">▸▸</a></div><div class="turlar" style="--n:4" aria-label="Bugün biten turlar"></div>
-      <p class="tanim" style="--n:4">Telefonu başka odaya bırak. Süre bitince kısa bir ses çalar, sonra mola başlar.</p></div>`; },
+    // Odak Kulesi = Tinko Görevde'nin "Odanı seç" ekranı (25 Ara 2026, Deniz: "25 vs olmayacak, direkt bu oyunun arayüzü olmalı"). Seçilen odayla oyuna geçilir.
+    kule: () => `<div class="odalar" aria-hidden="true">${OYUN_ODA.map((o, i) => `<img alt="" draggable="false" data-src="gorsel/oyun/${o[0]}.webp"${i ? "" : ' class="acik"'}>`).join("")}</div>
+      <div class="ic gir"><h2 class="oyad" style="--n:0" aria-label="Tinko Görevde"><span>TİNKO</span> <i>GÖREVDE</i></h2>
+      <div class="opan" style="--n:1"><b data-oad>${OYUN_ODA[0][1]}</b><p data-oalt>${OYUN_ODA[0][2]}</p>
+      <div class="osec">${OYUN_ODA.map((o, i) => `<a data-oda="${o[0]}" role="button" tabindex="0" aria-label="${o[1]}"${i ? "" : ' class="acik"'}><img alt="" draggable="false" data-src="gorsel/oyun/${o[0]}.webp"></a>`).join("")}</div>
+      <a class="obasla" data-obasla href="gorevde.html?oda=winter&ilkdil=tr">BU ODADA BAŞLA ▸</a></div></div>`,
     arcade: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(4)}<h2>Arcade</h2></div><p class="tanim">Videolardaki taktikleri oynayarak dene.<br>Kayıt yok, süre yok, skor tablosu yok.</p></div>
       <div class="salon2"><div class="oyun" data-oyun="hesap" style="--n:2"><div class="oust"><span data-h="soru">ZİHİNDEN HESAP</span><span data-h="dogru">★ 0</span></div><div class="ifade" data-h="ifade">Hazır mısın?</div>
       <form autocomplete="off"><input inputmode="numeric" aria-label="Cevabın" placeholder="?" disabled><button type="submit">BAŞLA</button></form><p class="ipucu3" data-h="ipucu">10 soru. Kâğıt kalem yok, kafandan.</p><a class="ovideo" data-h="video" hidden ${yt("VEprphPmLoY")}>▶ Bu kısa yolların videosu</a></div>
@@ -125,6 +126,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     dukkan: () => `<div class="ic gir"><div class="ust2" style="--n:0"><div>${sira(6)}<h2>Dükkan</h2><p class="tanim">Önce hediyeler: duvar kâğıtları ücretsiz. Üçü gizli, kasabada oynayınca açılır. Ajanda ve kart setleri hazırlanıyor, açılınca videoda söyleyeceğim. <a class="gonder" data-gonder role="button" tabindex="0">↗ Arkadaşına gönder</a></p></div><div class="hsec"><a data-hs="tel">TELEFON</a><a data-hs="pc">BİLGİSAYAR · TABLET</a></div></div>
       <div class="raf" data-hs="pc">${HEDIYE.map(hdKart).join("")}<div class="hd kare giy" style="--n:10"><button class="hg" data-aksac aria-label="Tinko'yu giydir"><canvas data-akson="0" width="28" height="28"></canvas></button><b>Tinko'yu giydir</b><small>3 AKSESUAR</small></div></div></div>`,
   };
+  const OYUN_ODA = [["winter","KIŞ KÜTÜPHANESİ","Karlı gece. Şömine çıtırdar, Gece uyuklar."],["rainy","YAĞMURLU ÇATI","Çatıda yağmur. Soba ve ışık zinciri."],["neon","NEON ŞEHİR","Hiç uyumayan şehre neon yağmur."],["tren","KARLI TREN","Dışarıda kar, cam kenarında sıcak bir koltuk."],["agac","AĞAÇ EV","Küçük bir ev, bir lamba, ormanın sesi."]];   // Tinko Görevde'nin odaları (oyunun kendi metinleri: tasarim/kit/kit.js)
   const SINIF = { kutuphane: "", atolye: "tahta", kule: "kadran", arcade: "ekran2", sinema: "perde2", dukkan: "" };
 
   // ---------- katları kur ----------
@@ -163,7 +165,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   (function () {
     const AK = kat("atolye"), yz = AK.yz, liste = yz.querySelector(".tliste"), dene = yz.querySelector(".dene");
     const DENE = { sinav: "Önce yarım bildiğin konulardan başla.", unutma: "Kitabı kapat, aklında kalanı kâğıda yaz.", ders: "Güne en fazla üç ders koy.", hiz: "Sayıyı parçala: 25 × 48 = 100 × 12", erteleme: "Telefonu başka odaya bırak, 5 dk otur." };
-    const IYI = { sinav: ["Kontrol Listesi kartı", 0], unutma: ["Aklında Tut oyunu", 3, "akil"], ders: ["Odak Kulesi, 25 / 5", 2], hiz: ["Zihinden Hesap oyunu", 3, "hesap"], erteleme: ["Odak Kulesi, 25 dakika", 2] }, iyi = yz.querySelector("[data-iyi]");
+    const IYI = { sinav: ["Kontrol Listesi kartı", 0], unutma: ["Aklında Tut oyunu", 3, "akil"], ders: ["Odak Kulesi", 2], hiz: ["Zihinden Hesap oyunu", 3, "hesap"], erteleme: ["Odak Kulesi", 2] }, iyi = yz.querySelector("[data-iyi]");
     iyi.onclick = () => { const h = IYI[dert]; if (h[2]) kat("arcade").yz.querySelector('[data-oyunsec="' + h[2] + '"]').click(); git(h[1]); };
     yz.querySelector("[data-gonder]").onclick = () => paylas("Tinko'dan taktik", "Tinko'dan taktik: " + DENE[dert], "taktikler");
     const sayfala = yz.querySelector(".sayfala"), dnd = yz.querySelector("[data-denedim]"); let sf = 0, dert = "sinav", DND = {};
@@ -213,34 +215,11 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
     }).catch(() => {});
   })();
 
-  // ---------- Odak Kulesi: çalışan sayaç (bu sekmede). Sayaç çalışırken odak modu: menü ve yazılar çekilir, fare oynayınca geri gelir. Yalnız bugün biten tur sayısı bu cihazda durur ----------
-  function bip(n) {
-    try { const c = new (window.AudioContext || window.webkitAudioContext)();
-      for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * .28; o.type = "square"; o.frequency.value = 880;
-        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .22); }
-    } catch (e) {}
-  }
+  // ---------- Odak Kulesi: oda seçimi, sonra oyun ----------
   (function () {
-    const yz = kat("kule").yz, [dk, sn] = yz.querySelectorAll(".sayi span"), evreY = yz.querySelector(".evre"), basla = yz.querySelector("[data-basla]"), ibre = yz.querySelector(".ibre"), asil = document.title;
-    let calis = 25, mola = 5, evre = "calis", kalan = 1500, toplam = 1500, bitis = 0, zaman = null;
-    const iki = (v) => (v < 10 ? "0" : "") + v;
-    const turY = yz.querySelector(".turlar"); let tur = 0; try { const k = JSON.parse(localStorage.getItem("tinko-tur") || "{}"); if (k.g === BUGUN) tur = +k.n || 0; } catch (e) {}
-    const turYaz = () => { const n = Math.max(4, Math.min(12, tur + 1)); turY.innerHTML = Array.from({ length: n }, (_, i) => "<i" + (i < tur ? ' class="d"' : "") + "></i>").join("") + "<span>" + (tur ? "bugün " + tur + " tur" : "bugünün turları") + "</span>"; }; turYaz();
-    let uyanZ = 0; const uyan = () => { const k = document.documentElement; if (!k.classList.contains("odak")) return; k.classList.add("uyan"); clearTimeout(uyanZ); uyanZ = setTimeout(() => k.classList.remove("uyan"), 2600); };
-    addEventListener("pointermove", uyan, { passive: true }); addEventListener("pointerdown", uyan, { passive: true }); addEventListener("keydown", uyan);
-    function yaz() {
-      dk.textContent = iki(Math.floor(kalan / 60)); sn.textContent = iki(kalan % 60);
-      evreY.textContent = evre === "calis" ? "ÇALIŞMA" : "MOLA"; yz.classList.toggle("molada", evre === "mola"); yz.classList.toggle("calisiyor", !!zaman);
-      const ilerledi = zaman || kalan !== toplam; ibre.style.animation = ilerledi ? "none" : ""; ibre.style.transform = ilerledi ? `rotate(${360 * (1 - kalan / toplam)}deg)` : "";
-      document.title = zaman ? iki(Math.floor(kalan / 60)) + ":" + iki(kalan % 60) + " · " + (evre === "calis" ? "Çalışma" : "Mola") : asil; window.SAYAC_ACIK = !!zaman; document.documentElement.classList.toggle("odak", !!zaman);
-    }
-    const kur = (e) => { evre = e; kalan = toplam = (e === "calis" ? calis : mola) * 60; };
-    const dur = () => { clearInterval(zaman); zaman = null; };
-    function tik() { kalan = Math.max(0, Math.ceil((bitis - Date.now()) / 1000)); if (kalan === 0) { bip(evre === "calis" ? 3 : 2); if (evre === "calis") { tur++; try { localStorage.setItem("tinko-tur", JSON.stringify({ g: BUGUN, n: tur })); } catch (e) {} turYaz(); } kur(evre === "calis" ? "mola" : "calis"); bitis = Date.now() + kalan * 1000; } yaz(); }
-    basla.onclick = () => { if (zaman) { dur(); basla.textContent = "▶ DEVAM"; } else { bitis = Date.now() + kalan * 1000; zaman = setInterval(tik, 250); basla.textContent = "❚❚ DURAKLAT"; } yaz(); };
-    yz.querySelector("[data-sifirla]").onclick = () => { dur(); basla.textContent = "▶ BAŞLAT"; kur("calis"); yaz(); };
-    yz.querySelector("[data-atla]").onclick = () => { kur(evre === "calis" ? "mola" : "calis"); if (zaman) bitis = Date.now() + kalan * 1000; yaz(); };
-    yz.querySelectorAll("[data-c]").forEach((a) => a.onclick = () => { yz.querySelectorAll("[data-c]").forEach((x) => x.classList.toggle("acik", x === a)); calis = +a.dataset.c; mola = +a.dataset.m; dur(); basla.textContent = "▶ BAŞLAT"; kur("calis"); yaz(); });
+    const yz = kat("kule").yz, resim = yz.querySelectorAll(".odalar img"), sec = yz.querySelectorAll("[data-oda]"), basla = yz.querySelector("[data-obasla]");
+    sec.forEach((a, i) => a.onclick = () => { sec.forEach((x) => x.classList.toggle("acik", x === a)); resim.forEach((x, j) => x.classList.toggle("acik", i === j));
+      yz.querySelector("[data-oad]").textContent = OYUN_ODA[i][1]; yz.querySelector("[data-oalt]").textContent = OYUN_ODA[i][2]; basla.href = "gorevde.html?oda=" + a.dataset.oda + "&ilkdil=tr"; });
   })();
 
   // ---------- Arcade: zihinden hesap (süre yok; yanlışta kısa yolu gösterir) ----------
@@ -490,7 +469,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   })();
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest("a,button,[data-s],[data-d],[data-sl],[data-c],.dg") && !e.target.closest(".tik-alan")) ses(e.target.closest("[data-d],[data-sl],[data-c]") ? "sec" : "tik");
+    if (e.target.closest("a,button,[data-s],[data-d],[data-sl],[data-oda],.dg") && !e.target.closest(".tik-alan")) ses(e.target.closest("[data-d],[data-sl],[data-oda]") ? "sec" : "tik");
     if (e.target.closest("#sesDugme")) { AYAR.ses = sesAcik ? 0 : 1; ayarUygula(true); if (sesAcik) ses("sec"); return; }
     if (e.target.closest("[data-ayarac]")) { e.preventDefault(); document.documentElement.classList.remove("menu-acik"); return ayarAc(true); }
     if (e.target.closest("[data-iletisim]")) { e.preventDefault(); document.documentElement.classList.remove("menu-acik"); return iletAc(true); }
@@ -549,7 +528,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const hResim = document.createElement("picture"), hAvif = document.createElement("source"); hAvif.type = "image/avif"; hAvif.srcset = "gorsel/kasaba2b.avif"; hResim.append(hAvif, hImg);
   // kasabanın görseli ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
   // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
-  const SURUM = "36"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  const SURUM = "37"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
   hImg.onerror = () => { if (hAvif.parentNode) { hAvif.remove(); return; } if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
   const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
