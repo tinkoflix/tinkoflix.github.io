@@ -968,3 +968,4 @@ html.oyunda .dunya{visibility:hidden}
   .kadran .osec{gap:7px;margin-top:12px}.kadran .osec a{width:58px;height:50px}.kadran .obasla{margin-top:14px;font-size:25px}
 }
 @media (max-width:760px) and (max-height:700px){.kadran .opan{margin-top:112px}.kadran .opan p{margin-top:3px}.kadran .osec{margin-top:9px}.kadran .osec a{height:42px}.kadran .obasla{margin-top:11px;padding:10px 22px 8px}.kadran .ic{padding:8px 0 10px}}
+.sahip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px;margin:20px 0 0;padding-top:14px;border-top:3px dashed rgba(27,16,53,.2);font:600 16px/1.4 Nunito,sans-serif}.sahip b{font-weight:800}.sahip a{color:inherit;padding:8px 0;text-underline-offset:3px;text-decoration:underline}
