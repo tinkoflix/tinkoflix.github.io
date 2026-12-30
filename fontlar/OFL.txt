@@ -1,4 +1,10 @@
-Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Bu klasördeki yazı tipleri / Fonts in this folder:
+
+Nunito: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Familjen Grotesk: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
+Jersey 10: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+Pixelify Sans: Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+Caveat Brush: Copyright 2015 Google Inc. All Rights Reserved.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

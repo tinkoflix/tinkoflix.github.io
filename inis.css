@@ -315,7 +315,7 @@ html.inis input{cursor:text}
 .ofis-alt{display:flex;align-items:center;gap:20px;margin-top:20px;padding-top:16px;border-top:3px solid #1b1035}
 .ofis-alt p{font:600 15px/1.45 Nunito,sans-serif;margin:0;flex:1}
 .ofis .dg{color:#fff}
-.ofis .dip{font:600 12px Nunito,sans-serif;opacity:.55;margin:14px 0 0}
+.ofis .dip{font:600 12px Nunito,sans-serif;opacity:.55;margin:14px 0 0}.ofis .dip a{color:inherit;display:inline-block;padding:8px 4px;margin:-8px 0;text-underline-offset:3px}
 
 /* giriş yazısı, yol çubuğu, sıradaki */
 html.inis .giris{z-index:6;transition:opacity .25s}
