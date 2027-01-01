@@ -405,7 +405,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   }
 
   // ---------- gezinme ----------
-  const panoAcik = () => !ofis.hidden || !ayar.hidden || !onz.hidden || !ilet.hidden;
+  const panoAcik = () => !ofis.hidden || !ayar.hidden || !onz.hidden || !ilet.hidden || !!(window.TinkoBildir && TinkoBildir.acik());
   const KAYAR = ".kaydir,.kat>.yuzey,.ofis-kutu";
   const kayar = (el, dy) => { for (let k = el && el.closest && el.closest(KAYAR); k; k = k.parentElement && k.parentElement.closest(KAYAR)) { if (k.scrollHeight > k.clientHeight + 2 && (dy > 0 ? k.scrollTop + k.clientHeight < k.scrollHeight - 1 : k.scrollTop > 0)) return true; } return false; };
   addEventListener("wheel", (e) => {
@@ -530,7 +530,7 @@ const anahtar=(o=3)=>pikselSvg(16,(x,y)=>{const d=x-y,t=x+y;const cx=11.5,cy=11.
   const hResim = document.createElement("picture"), hAvif = document.createElement("source"); hAvif.type = "image/avif"; hAvif.srcset = "gorsel/kasaba2b.avif"; hResim.append(hAvif, hImg);
   // kasabanın görseli ile kasaba.js açılış bitince arkadan indirilir. OYNA'ya hazır olmadan basılırsa düğme "YÜKLENİYOR" der, hazır olunca kasaba açılır: boş mavi ekran yok.
   // SURUM: inis.js ile kasaba.js aynı yayından mı? kasaba.js kendi sayısıyla karşılaştırır; tutmazsa kurulmaz (yayından sonra açık kalan sekmede eski motor + yeni kasaba karışmasın)
-  const SURUM = "38"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
+  const SURUM = "39"; let kasabaZ = 0, imgDeneme = 0, kjDeneme = 0, kasabaHata = false;
   hImg.onerror = () => { if (hAvif.parentNode) { hAvif.remove(); return; } if (++imgDeneme > 4) { kasabaHata = true; return; } setTimeout(() => { hImg.src = "gorsel/kasaba2b.webp?y=" + imgDeneme; }, 900 * imgDeneme); };
   const kasabaAdres = () => "kasaba.js?v=" + SURUM + (kjDeneme ? "&y=" + kjDeneme : ""), kasabaHazir = () => hazirImg && !!(GZ.kasaba || GZ.kasabasiz);
   function kasabaOn() { try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {} if (!hImg.getAttribute("src")) hImg.src = "gorsel/kasaba2b.webp"; if (!GZ.istendi && !document.querySelector("link[data-kasaba]")) html(document.head, '<link rel="preload" as="script" data-kasaba href="' + kasabaAdres() + '">'); }
